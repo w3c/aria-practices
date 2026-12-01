@@ -24,7 +24,7 @@ rsync -a --exclude node_modules --exclude wai-aria-practices ./ wai-aria-practic
 # Update site files
 echo "Updating site files..."
 cd wai-aria-practices
-npm install -C scripts/pre-build
+npm install --prefix scripts/pre-build
 node ./scripts/pre-build
 
 # Build Jekyll site
