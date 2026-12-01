@@ -5,6 +5,7 @@ const assertAriaLabelExists = require('../util/assertAriaLabelExists');
 const assertAriaLabelledby = require('../util/assertAriaLabelledby');
 const assertRovingTabindex = require('../util/assertRovingTabindex');
 const assertAriaOwns = require('../util/assertAriaOwns');
+const assertHasFocus = require('../util/assertHasFocus');
 
 const exampleFile =
   'content/patterns/treeview/examples/treeview-navigation.html';
@@ -538,6 +539,32 @@ ariaTest(
           nextIndex
       );
     }
+  }
+);
+
+ariaTest(
+  'down arrow skips expanded descendants of a collapsed item',
+  exampleFile,
+  'key-down-arrow',
+  async (t) => {
+    const aboutSelector = `${ex.treeitemSelector}[href="#about"]`;
+    const factsSelector = `${ex.treeitemSelector}[href="#facts"]`;
+    const admissionsSelector = `${ex.treeitemSelector}[href="#admissions"]`;
+    const about = await t.context.queryElement(t, aboutSelector);
+    const facts = await t.context.queryElement(t, factsSelector);
+
+    await about.sendKeys(Key.ARROW_RIGHT);
+    await facts.sendKeys(Key.ARROW_RIGHT);
+    await about.sendKeys(Key.ARROW_LEFT);
+
+    t.true(await isClosedExpandableTreeitem(about));
+    t.true(await isOpenedExpandableTreeitem(facts));
+    await about.sendKeys(Key.ARROW_DOWN);
+    await assertHasFocus(t, admissionsSelector);
+
+    const admissions = await t.context.queryElement(t, admissionsSelector);
+    await admissions.sendKeys(Key.ARROW_UP);
+    await assertHasFocus(t, aboutSelector);
   }
 );
 
