@@ -96,17 +96,17 @@ div[role="switch"].system-color:hover {
   }
 
   div[role="switch"].system-color svg rect {
-    stroke: ButtonBorder;
+    stroke: ButtonText;
   }
 
   div[role="switch"].system-color svg circle.off {
-    stroke: ButtonBorder;
-    fill: GrayText;
+    stroke: ButtonText;
+    fill: ButtonText;
+    fill-opacity: 0.5;
   }
 
   div[role="switch"].system-color[aria-checked="true"] svg circle.on {
-    stroke-color: ButtonBorder;
-    fill: ActiveText;
+    fill-opacity: 1;
   }
 
   div[role="switch"].system-color:focus,
