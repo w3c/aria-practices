@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Supporting Color Contrast Settings</title>
+
+    <!-- Core JS and CSS shared by all practices -->
+    <link rel="stylesheet" href="https://www.w3.org/StyleSheets/TR/2016/base.css">
+    <link rel="stylesheet" href="../../shared/css/core.css">
+
+    <link rel="stylesheet" href="./css/color-settings-practice.css">
+
+    <link rel="stylesheet" href="./css/switch-increase-contrast.css">
+    <link rel="stylesheet" href="./css/switch-color-scheme.css">
+    <link rel="stylesheet" href="./css/switch-current-color.css">
+    <link rel="stylesheet" href="./css/switch-contrast-theme.css">
+
+    <script src="../../shared/js/examples.js"></script>
+    <script src="../../shared/js/highlight.pack.js"></script>
+    <script src="../../shared/js/app.js"></script>
+    <script data-skipto="colorTheme:aria; displayOption:popup; containerElement:div" src="../../shared/js/skipto.js"></script>
+
+    <script src="./js/switch-contrast-theme.js"></script>
+    <script src="../../patterns/switch/examples/js/switch-button.js"></script>
+
+
+  </head>
+  <body>
+    <main>
+      <h1>Supporting Color Contrast Settings</h1>
+      
+      <section id="introduction">
+        <h2>Introduction</h2>
+        <p>
+          Some people with
+          <a href="https://www.w3.org/WAI/people-use-web/abilities-barriers/visual/">visual disabilities using the web</a>
+          need more than the
+          <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">required default minimum color contrast</a>.
+          Additionally, people with visual or cognitive disabilities sometimes need combinations of colors that are different from those specified by an author.
+          Operating systems provide settings that enable those users to increase contrast and choose alternate color themes.
+          Web authors can ensure their content is accessible to those users by appropriately responding to such operating system settings.
+          This section explains how to make components responsive to color and contrast settings and how to test support for those settings.
+        </p>
+
+        <p>This section covers:</p>
+        <ol>
+          <li>Operating system and browser features that enable users to adjust rendered colors and contrast ratios.</li>
+          <li>Using the CSS media queries that support user color and contrast settings (<code>prefers-contrast</code>, <code>prefers-color-scheme</code>, and <code>forced-colors</code>).</li>
+          <li>Using <code>&lt;system-colors&gt;</code> CSS data types to provide consistent rendering of components.</li>
+          <li>Using the value of <code>currentcolor</code> to inherit the value of the <code>color</code> property value of text content that responds to user color and contrast settings.</li>
+          <li>The benefits of using SVG graphics when creating components that adapt to color contrast and theme settings.</li>
+        </ol>
+      </section>
+
+      <section id="os-high-contrast">
+        <h2>User Options for Adjusting Colors and Contrast</h2>
+        <p>The following table summarizes operating system settings that enable users to adjust color themes and increase contrast as well as authoring practices for supporting those settings in web content.</p>
+        <table class="data">
+          <caption>Overview of Operating System and Browser Contrast Adjustment Features</caption>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Platforms</th>
+              <th>Description</th>
+              <th>Authoring Practices</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Invert Colors</th>
+              <td>
+                <ul>
+                  <li><a href="https://support.apple.com/en-ge/guide/mac-help/mchl11ddd4b3/mac">macOS</a></li>
+                  <li><a href="https://help.gnome.org/users/gnome-help/stable/a11y-mag.html.en">Linux/GNOME</a></li>
+                  <li><a href="https://support.apple.com/en-ge/guide/iphone/iph3e2e1fb0/ios">iOS</a></li>
+                  <li><a href="https://support.google.com/accessibility/android/answer/6151800?hl=en">Android</a></li>
+                </ul>
+              </td>
+              <td>
+                <p>
+                  Operating system accessibility setting that automatically transforms all rendered colors in all apps, including browser content, by subtracting each RGB value from 255.
+                  This is a simple way of enabling users to turn a light color theme into a dark color theme or vice-versa.
+                  It is a prominent feature in the accessibility settings of most operating systems.
+                </p>
+                <p>Examples of color inversion:</p>
+                <ul>
+                  <li>rgb(255, 255, 255) is rendered as rgb(0, 0, 0)</li>
+                  <li>rgb(165, 42, 42) is rendered as rgb(90, 213, 213)</li>
+                  <li>rgb(220, 220, 220) is rendered as rgb(35, 35, 35)</li>
+                </ul>
+              </td>
+              <td>
+                <p>
+                  When this setting is enabled, some browsers set the CSS media query <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/inverted-colors"><code>inverted-colors</code></a> to <code>invert</code>.
+                </p>
+                <p>Inverting of colors can have unpleasant side effects, such as shadows turning into highlights, which can reduce the readability of the content, use gradients instead.
+                </p>
+                <p>
+                  For content to render well when invert colors is enabled, ensure it meets the minimum color requirements specified by <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines</a> (WCAG) and avoid using shadows.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <th>Increase contrast</th>
+              <td>
+                <ul>
+                  <li><a href="https://support.apple.com/guide/mac-help/change-display-settings-for-accessibility-unac089/mac">macOS</a></li>
+                  <li><a href="https://help.gnome.org/users/gnome-help/stable/a11y-contrast.html.en">Linux/GNOME</a></li>
+                  <li><a href="https://support.apple.com/en-is/guide/iphone/iph3c076905a/26/ios/26">iOS</a></li>
+                </ul>
+              </td>
+              <td>
+                Operating system accessibility setting indicating the user prefers contrast that is stronger than the default minimum.
+                Typically, this setting does not automatically change rendering of native apps or web content, so it only works when authors provide support for it.
+                Each operating system supports  this setting differently; there is no standard that specifies how much contrast should be increased when this setting is enabled.
+                A reasonable target for web content is specified by
+                <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced">WCAG 1.4.6: Contrast (Enhanced)</a>.
+              </td>
+              <td>
+                When this setting is enabled, the CSS media query <code>prefers-contrast</code> is set to <code>more</code>.
+                Develop a higher contrast color scheme and use this media query to determine when to enable it.
+                This can also include switching to use <code>system-colors</code> CSS media types.
+              </td>
+            </tr>
+            <tr>
+              <th>
+                Color Scheme<br>
+                (AKA Light and Dark Modes)
+              </th>
+              <td>
+                <ul>
+                  <li><a href="https://support.apple.com/guide/mac-help/use-a-light-or-dark-appearance-mchl52e1c2d2/mac">macOS</a></li>
+                  <li><a href="https://www.microsoft.com/en-us/windows/learning-center/when-to-use-dark-mode">Windows</a></li>
+                  <li><a href="https://help.gnome.org/users/gnome-help/stable/display-night-light.html.en">Linux/GNOME</a></li>
+                  <li><a href="https://support.apple.com/en-ge/guide/iphone/iph60ba71065/18.0/ios/18.0#iph33fda3e85">iOS</a></li>
+                  <li><a href="https://support.google.com/android/answer/9730472?hl=en">Android</a></li>
+                </ul>
+              </td>
+              <td>
+                An operating system setting that enables users to choose between a <code>light</code> and <code>dark</code> color scheme.
+                The default is usually the <code>light</code> color scheme.
+                Typically, this setting does not automatically change rendering of native apps or web content, so it only works when developers provide support for it.
+                People switch to the <code>dark</code> color scheme in dark settings, e.g. at night, because it can make content easier to read or be less disruptive to other people.
+                However, people with certain visual disabilities prefer a dark color scheme as their default.
+              </td>
+              <td>
+                The CSS media query <code>prefers-color-scheme</code> identifies the current color scheme by returning <code>light</code> or <code>dark</code>.
+                Develop styles for dark text on a light background and light text on a dark background and use this media query to apply the appropriate style.
+                Ensure the text content and components for both settings meet
+                <a href="https://www.w3.org/TR/WCAG21/#contrast-minimum">WCAG 1.4.3: Contrast (Minimum)</a>.
+              </td>
+            </tr>
+            <tr>
+              <th>
+                Contrast Themes<br>
+                (AKA Forced Colors)
+              </th>
+              <td>
+                <ul>
+                  <li><a href="https://support.microsoft.com/en-US/accessibility/windows/change-color-contrast-in-windows">Windows</a></li>
+                  <li><a href="https://support.mozilla.org/en-US/kb/firefox-contrast-control">Firefox</a></li>
+                </ul>
+              </td>
+              <td>
+                Operating system and browser accessibility feature that automatically forces content to render using an alternative color theme chosen by the user.
+                Contrast themes are often designed to provide extra high contrast.
+                Browsers replace author specified colors with colors that users specify for various types of HTML elements.
+                Note that ARIA attributes do not inform replacement color selection, e.g., a <code>div</code> with role <code>button</code> renders with text colors, not button colors.
+              </td>
+              <td>
+                When a user enables a contrast theme, the CSS media query <code>forced-colors</code> is set to <code>active</code>.
+                Use <code>currentcolor</code> and <code>system-color</code> values to style user interface controls and custom widgets to the user preferences.
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </section>
+
+      <section id="invert-colors">
+
+        <h2>Invert Colors</h2>
+
+        <p>
+          The invert colors accessibility setting is an operating system feature that automatically transforms all rendered colors to their opposite.
+          For example, content rendered as white is changed to black.
+          Content styled as blue is rendered as a brown, i.e., a mixture of red and green.
+         </p>
+          <p><strong>Note:</strong> The <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/inverted-colors"><code>inverted-colors: inverted</code></a> CSS media query can be used to detect when the user setting for inverting colors, but it is not widely supported in browsers.
+        </p>
+
+        <h3 id="invert-colors-example">Invert Colors Example</h3>
+
+        <p>
+          The following images illustrate how a <code>switch</code> element is rendered on macOS both when invert colors is disabled and enabled.
+        </p>
+
+        <table class="data" aria-labelledby="invert-colors-example">
+          <thead>
+            <tr>
+              <th>Setting</th>
+              <th>Screen Shot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Invert Colors: Off (default)</td>
+              <td><img src="./images/currentcolor-macos-invert-off.png" alt="Screen shot of switch example with invert colors turned off" style="height: 85px"></td>
+            </tr>
+            <tr>
+              <td>Invert Colors: on</td>
+              <td><img src="./images/currentcolor-macos-invert-on.png" alt="Screen shot of switch example with invert colors turned on" style="height: 85px"></td>
+            </tr>
+          </tbody>
+        </table>
+
+
+        <h3 id="invert-colors-supporting">Supporting Invert Colors</h3>
+
+        <ol>
+          <li>
+            Develop a default color scheme that meets
+          <a href="https://www.w3.org/TR/WCAG22/#contrast-minimum">WCAG 1.4.3: Contrast (Minimum)</a> requirement.
+          </li>
+          <li>Avoid using shadow styling, use gradients instead.</li>
+        </ol>
+
+        <h3 id="invert-colors-testing">Testing Invert Colors</h3>
+
+        <p>In each operating system used by the target audience:</p>
+        <ol>
+          <li>Turn on the invert colors feature, which is typically located in accessibility settings.</li>
+          <li>
+            Verify that the color contrast ratios of text and components meets or exceeds the requirements specified by
+            <a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced">WCAG 1.4.6: Contrast (Enhanced)</a>.
+          </li>
+        </ol>
+
+      </section>
+
+      <section id="prefers-contrast">
+        <h2>Increase Contrast</h2>
+        <p>
+          Increase contrast is an operating system feature, usually available in accessibility settings, that enables users to specify a preference for contrast that is higher than default minimum.
+          When users turn on increased contrast, each operating system changes the contrast of its own user interface differently; there is no standard for how much contrast should be increased.
+          Typically, this setting does not automatically change rendering of native apps or web content, so users benefit only when authors provide support for it.
+        </p>
+
+        <h3 id="prefers-contrast-example">Increase Contrast Example</h3>
+
+        <p> Enable the "increased contrast" feature on your device, and color contrast ratios in the below example will change:</p>
+        <ul>
+          <li>Text contrast increases from 12.8 to 18.1.</li>
+          <li>Contrast of border and fill for the button increases from 4.6 to 12.2.</li>
+        </ul>
+
+        <div class="example">
+          <button type="button" role="switch" aria-checked="false" class="increase-contrast">
+            <span class="label">Living Room Lights</span>
+            <svg xmlns="http://www.w3.org/2000/svg" height="20" width="36">
+              <rect class="container" x="1" y="1" width="34" height="18" rx="9" />
+              <circle class="off" cx="11"  cy="10" r="8" />
+              <circle class="on"  cx="25" cy="10" r="8" />
+            </svg>
+            <span class="on" aria-hidden="true">On</span>
+            <span class="off" aria-hidden="true">Off</span>
+          </button>
+          <button type="button" role="switch" aria-checked="false" class="increase-contrast">
+            <span class="label">Outdoor Lights</span>
+            <svg xmlns="http://www.w3.org/2000/svg" height="20" width="36">
+              <rect class="container" x="1" y="1" width="34" height="18" rx="9" />
+              <circle class="off" cx="11"  cy="10" r="8" />
+              <circle class="on"  cx="25" cy="10" r="8" />
+            </svg>
+            <span class="on" aria-hidden="true">On</span>
+            <span class="off" aria-hidden="true">Off</span>
+          </button>
+        </div>
+
+        <table class="data">
+          <caption>Increase Contrast Example Color Changes and Color Contrast Ratios</caption>
+          <thead>
+            <tr>
+              <th><code>prefers-contrast</code></th>
+              <th>Text Background</th>
+              <th>Text</th>
+              <th>Text Color Contrast</th>
+              <th>Button Background</th>
+              <th>Button Fill</th>
+              <th>Button Color Contrast</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><code>no-preference</code></th>
+              <td>
+                <div role="img"
+                     class="sample"
+                     style="background-color: #e9e9e9"
+                     aria-label="Color is a light gray">
+                </div>
+                <span class="color">#e9e9e9</span>
+              </td>
+              <td>
+                <div role="img"
+                     class="sample"
+                     style="background-color: #242424"
+                     aria-label="Color is a very dark gray">
+                </div>
+                <span class="color">#242424</span>
+              </td>
+              <td>12.8</td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #a1a1a1"
+                     aria-label="Color is a very light gray">
+                </div>
+                <span class="color">#a1a1a1</span>
+              </td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #fff"
+                     aria-label="Color is white">
+                </div>
+                <span class="color">#fff</span>
+              </td>
+              <td>4.6</td>
+            </tr>
+            <tr>
+              <th>
+                <code>more</code>
+              </th>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #eeeeee"
+                     aria-label="Accent color is light gray">
+                </div>
+                <span class="color">#eeeeee</span>
+              </td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #000000"
+                     aria-label="Color is black">
+                </div>
+                <span class="color">#000000</span>
+              </td>
+              <td>18.1</td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #0051A4"
+                     aria-label="Color is dark blue">
+                </div>
+                <span class="color">#0051A4</span>
+              </td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #fff"
+                     aria-label="Color is white">
+                </div>
+                <span class="color">#fff</span>
+              </td>
+              <td>12.2</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4>Increase Contrast CSS Media Query Code</h4>
+
+        <pre>
+          <code>
+@media (prefers-contrast: more) {
+  button[role="switch"] {
+    background-color: #eeeeee;
+    color: #000;
+
+    .label {
+      color: #000;
+    }
+
+    svg {
+      rect {
+        fill: #0051A4;
+        stroke: #061d3a;
+      }
+
+      circle {
+        &.off,
+        &.on {
+          stroke: #061d3a;
+          fill: #fff;
+        }
+      }
+    }
+  }
+}
+          </code>
+        </pre>
+
+        <h3 id="prefers-contrast-supporting">Supporting Increase Contrast</h3>
+
+        <ol>
+          <li>
+            Develop an increased contrast color scheme that meets or exceeds the requirements specified in
+            <a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced">WCAG 1.4.6: Contrast (Enhanced)</a>.
+          </li>
+          <li>When the the <code>prefers-contrast</code> media query changes from <code>no-preference</code> to <code>more</code>, render content using the increased contrast color scheme.</li>
+        </ol>
+        <p>Note: Operating systems that support the <code>forced-colors</code> media query set <code>prefers-contrast</code> to <code>custom</code> when the <code>forced-colors</code> is set to <code>active</code>.  </p>
+
+
+        <h3 id="prefers-contrast-testing">Testing Increase Contrast</h3>
+
+        <p>In  each operating system used by the target audience:</p>
+        <ol>
+          <li>Turn on the increase contrast feature, which is typically located  in accessibility settings.</li>
+          <li>
+            Verify that the color contrast ratios of text and components meets or exceeds the requirements specified by
+            <a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-enhanced">WCAG 1.4.6: Contrast (Enhanced)</a>.
+          </li>
+        </ol>
+
+      </section>
+
+      <section id="color-scheme">
+        <h2>Color Scheme (Light and Dark Modes)</h2>
+        <p>
+          The color scheme known as dark mode is used by people in dark settings, e.g. at night, because it can make content easier to read or be less disruptive to others.
+          While such use cases were primary drivers of its development, dark mode also significantly improves accessibility for many people with visual impairments.
+        </p>
+
+
+        <h3 id="color-scheme-switch">Color Scheme Example: Switch</h3>
+        <p>
+          The below example of a switch shows how colors can change when users switch color schemes.  
+          Enable "dark mode" on your device, and the example will be rendered with the dark color scheme.
+        </p>
+        <div class="example">
+          <button type="button" role="switch" aria-checked="false" class="color-scheme">
+            <span class="label">Dining Room Lights</span>
+            <svg xmlns="http://www.w3.org/2000/svg" height="20" width="36">
+              <rect class="container" x="1" y="1" width="34" height="18" rx="9" />
+              <circle class="off" cx="11"  cy="10" r="8" />
+              <circle class="on"  cx="25" cy="10" r="8" />
+            </svg>
+            <span class="on" aria-hidden="true">On</span>
+            <span class="off" aria-hidden="true">Off</span>
+          </button>
+          <button type="button" role="switch" aria-checked="false" class="color-scheme">
+            <span class="label">Outdoor Lights</span>
+            <svg xmlns="http://www.w3.org/2000/svg" height="20" width="36">
+              <rect class="container" x="1" y="1" width="34" height="18" rx="9" />
+              <circle class="off" cx="11"  cy="10" r="8" />
+              <circle class="on"  cx="25" cy="10" r="8" />
+            </svg>
+            <span class="on" aria-hidden="true">On</span>
+            <span class="off" aria-hidden="true">Off</span>
+          </button>
+        </div>
+
+        <table class="data">
+          <caption>Color Scheme Changes and Color Contrast Ratios</caption>
+          <thead>
+            <tr>
+              <th><code>prefers-color-scheme</code></th>
+              <th>Text Background</th>
+              <th>Text</th>
+              <th>Text Color Contrast</th>
+              <th>Button Background</th>
+              <th>Button Fill</th>
+              <th>Button Color Contrast</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><code>light</code></th>
+              <td>
+                <div role="img"
+                     class="sample"
+                     style="background-color: #e9e9e9"
+                     aria-label="Color is a light gray">
+                </div>
+                <span class="color">#e9e9e9</span>
+              </td>
+              <td>
+                <div role="img"
+                     class="sample"
+                     style="background-color: #242424"
+                     aria-label="Color is a very dark gray">
+                </div>
+                <span class="color">#242424</span>
+              </td>
+              <td>12.8</td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #a1a1a1"
+                     aria-label="Color is a very light gray">
+                </div>
+                <span class="color">#a1a1a1</span>
+              </td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #fff"
+                     aria-label="Color is white">
+                </div>
+                <span class="color">#fff</span>
+              </td>
+              <td>4.6</td>
+            </tr>
+            <tr>
+              <th>
+                <code>dark</code>
+              </th>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #333"
+                     aria-label="Accent color is light gray">
+                </div>
+                <span class="color">#333</span>
+              </td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #fff"
+                     aria-label="Color is black">
+                </div>
+                <span class="color">#fff</span>
+              </td>
+              <td>12.6</td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #36c"
+                     aria-label="Color is dark blue">
+                </div>
+                <span class="color">#36c</span>
+              </td>
+              <td>
+                 <div role="img"
+                     class="sample"
+                     style="background-color: #fff"
+                     aria-label="Color is white">
+                </div>
+                <span class="color">#fff</span>
+              </td>
+              <td>5.36</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4>Color Scheme CSS Media Query Code</h4>
+
+        <pre>
+          <code>
+:root {
+  color-scheme: light dark;
+}
+
+button.color-scheme[role="switch"] {
+  display: block;
+  margin: 2px;
+  padding: 4px 4px 8px 8px;
+  border: 0 solid light-dark(#005a9c, #add8e6);
+  border-radius: 5px;
+  width: 17em;
+  height: 3em;
+  text-align: left;
+  background-color: light-dark(#e9e9e9, #333);
+  color: light-dark(#242424, #fff);
+
+  .label {
+    position: relative;
+    top: -3px;
+    display: inline-block;
+    padding: 0;
+    margin: 0;
+    width: 10em;
+    vertical-align: middle;
+    color: light-dark(#242424, #fff);
+  }
+
+  svg {
+    rect {
+      fill: light-dark(#a1a1a1, #36c);
+      stroke-width: 2;
+      stroke: light-dark(#757575, #36c);
+    }
+
+    circle {
+      &.off {
+        display: block;
+        stroke: light-dark(#757575, #fff);
+        fill: light-dark(#fff, #fff);
+        fill-opacity: 1;
+      }
+    }
+  }
+}
+          </code>
+        </pre>
+
+        <h3 id="color-scheme-wikipedia">Color Scheme Example: Wikipedia Page</h3>
+
+        <p>The following example illustrates how Wikipedia supports the color scheme media query.  The example includes showing the "Appearance" sidebar allowing the user to choose the light or dark scheme and other rendering options for text size and column width.</p>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Media Query</th>
+              <th>Screen Shot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>prefers-color-scheme: light</code>
+              </td>
+              <td>
+                <img style="width: 95%" src="./images/wikipedia-scheme-light.png" alt="Screen shot of wikipedia page with user preferences sidebar open.  The red circle shows the users settings radio button for light settings checked.">
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>prefers-color-scheme: dark</code>
+              </td>
+              <td>
+                <img style="width: 95%" src="./images/wikipedia-scheme-dark.png" alt="Screen shot of wikipedia page with user preferences sidebar open.  The red circle shows the users settings radio button for dark settings checked.">
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 id="color-scheme-supporting">Supporting Color Scheme</h3>
+        <ol>
+          <li>
+            Develop both a light scheme, with dark text on a light background, and a dark scheme, with light text on a dark background.
+            Choose color palettes that are easy to read in both schemes and ensure that text and components meet or exceed the color contrast ratios specified by
+            <a href="https://www.w3.org/TR/WCAG21/#contrast-minimum">WCAG 1.4.3: Contrast (Minimum)</a>.
+          </li>
+          <li>
+            In dark schemes, consider using highlights and gradients instead of relying on shadows to distinguish components,
+            since shadows may be difficult to perceive against dark backgrounds.
+          </li>
+          <li>
+            Allow the active color scheme to respond to the user's color scheme preference.
+            The CSS <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme">media query <code>prefers-color-scheme</code></a>
+            can be used to apply different styles based on whether the user's preferred color scheme is <code>light</code> or <code>dark</code>.
+            The CSS <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark"><code>light-dark()</code> function</a>
+            can be used to select between two CSS values based on the color scheme in effect, without requiring separate styles in a <code>prefers-color-scheme</code> media query.
+          </li>
+        </ol>
+
+        <p>Dark mode design resources:</p>
+        <ul>
+          <li><a href="https://css-tricks.com/a-complete-guide-to-dark-mode-on-the-web/">CSS-Tricks: Dark Mode in CSS Guide</a></li>
+          <li><a href="https://www.uxdesigninstitute.com/blog/dark-mode-design-practical-guide/">UX Design Institute: How to design for dark mode: a practical guide</a></li>
+        </ul>
+
+        <h3>Testing Color Scheme</h3>
+
+        <p>In each operating system used by the target audience:</p>
+        <ol>
+          <li>Turn on the dark color theme.</li>
+          <li>
+            Verify contrast for text and components meet or exceed the contrast ratios specified by
+            <a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum">WCAG 1.4.2: Contrast (Minimum)</a>.
+          </li>
+        </ol>
+      </section>
+
+      <section id="contrast-themes">
+        <h2>Contrast Themes (Forced Colors)</h2>
+        <p>
+          Contrast themes are an accessibility setting available in
+          <a href="https://support.microsoft.com/en-US/accessibility/windows/change-color-contrast-in-windows">Windows</a>
+          and <a href="https://support.mozilla.org/en-US/kb/firefox-contrast-control">Firefox</a>
+          that automatically forces apps and content to render using an alternative color theme chosen by the user.
+          In addition to forcing color changes the browser also ignores background images and gradients.
+          Note that Chrome both responds to the Windows settings and provides a platform-independent implementation that works for web content on macOS, but on macOS, it is not customizable and can only be enabled by using Chrome developer tools.
+        </p>
+        <p>
+          The Windows contrast theme settings enable users to specify the colors that are used to render various kinds of UI elements, such as text, selected text, active controls, and inactive controls.
+          When a contrast theme is enabled, the browser automatically replaces the colors an author specified for an element with the theme color that the user chose for that kind of element.
+          For example, the Windows Dusk theme specifies powder blue #b6f6f0 as the color for the kind of elements known as <code>buttonText</code>.
+          So, if the Dusk theme is active, the browser ignores author-specified colors and renders the text on buttons using powder blue #b6f6f0.
+        </p>
+        <p>
+          The Firefox Website Contrast theme allows the user to choose between Automatic, Off and Custom.  The Automatic option when using Microsoft Windows supports the Windows contrast theme settings, the off option disables the use of any contrast theme and the Custom option allows the user to select colors for text content, visited and unvisited links.
+        </p>
+        <p>
+          CSS color module Level 4 specifies nineteen <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/system-color"><code>system color keywords</code></a>
+          that are mapped to nineteen kinds of elements.
+          While operating systems or browsers could enable users to design themes with up to nineteen colors, all implementations provide users with a much smaller and more practical number of choices.
+          Windows themes map the nineteen system color keywords to eight colors (four foreground and four background) while Firefox custom contrast settings provide four color choices (three foreground and one background).
+          Note that when using Firefox on Windows, the Automatic option enables the eight-color Windows theme.
+        </p>
+
+        <h3>Firefox Website Contrast</h3>
+        <p>The system colors affected by Firefox Website Contrast settings are consistent between operating systems. The <code>Accent Color</code>, <code>Button Face</code> and <code>Button Text</code> system color change based on some unknown computation.  The following system colors are changed based on the contrast settings:</p>
+        <ul>
+          <li><code>Accent Color</code> <em>(Computed)</em></li>
+          <li><code>Button Face</code> <em>(Computed)</em></li>
+          <li><code>Button Text</code> <em>(Computed)</em></li>
+          <li><code>Canvas</code></li>
+          <li><code>Canvas Text</code></li>
+          <li><code>Link Text</code></li>
+          <li><code>Visited Text</code></li>
+        </ul>
+
+        <h4 id="test-contrast-colors" >Test Website Contrast Colors</h4>
+        <p>The following test colors where chosen to easily identify which system colors use the users choices.</p>
+        <table class="table data" aria-labelledby="test-contrast-colors" style="margin: 0; width: 22em">
+          <thead>
+            <tr>
+              <th style="width: 8em">Name</th>
+              <th>Color</th>
+            </tr>
+          </thead>
+          <tbody id="firefox-website-contrast">
+            <tr>
+              <td><code>Text</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(48, 48, 255);" aria-label="Text is similar to royal blue"></div>
+                <div class="color">#3030ff</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Background</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(208, 208, 208);" aria-label="Background is a light shade of gray"></div>
+                <div class="color">#d0d0d0</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Links</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(48, 128, 48);" aria-label="Links is similar to forest green"></div>
+                <div class="color">#308030</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Visited Links</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(204, 48, 48);" aria-label="Visited Links is similar to crimson"></div>
+                <div class="color">#cc3030</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h4 id="firefox-contrast-results">Firefox Contrast Settings and System Colors</h4>
+        <p>The following table compares Firefox default system colors to Website Contrast settings</p>
+        <table class="table data" aria-labelledby="firefox-contrast-results" >
+          <thead>
+            <tr>
+              <th>System Color</th>
+              <th>Differences</th>
+              <th>default</th>
+              <th>Firefox Contrast</th>
+              <th>Contrast Color</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Accent Color</code></td>
+              <td>Yes</td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 96, 223);" aria-label="Accent Color is similar to dodger blue"></div>
+                <div class="color">#0060df</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 120, 212);" aria-label="Accent Color is similar to dodger blue"></div>
+                <div class="color">#0078d4</div>
+              </td>
+              <td class="computed">Computed</td>
+            </tr>
+            <tr>
+              <td><code>Accent Color Text</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Accent Color Text is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Accent Color Text is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Active Text</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(238, 0, 0);" aria-label="Active Text is similar to red"></div>
+                <div class="color">#ee0000</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(238, 0, 0);" aria-label="Active Text is similar to red"></div>
+                <div class="color">#ee0000</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Button Border</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(143, 143, 157);" aria-label="Button Border is similar to gray"></div>
+                <div class="color">#8f8f9d</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(143, 143, 157);" aria-label="Button Border is similar to gray"></div>
+                <div class="color">#8f8f9d</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Button Face</code></td>
+              <td>Yes</td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(233, 233, 237);" aria-label="Button Face is a light shade of gray"></div>
+                <div class="color">#e9e9ed</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Button Face is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td class="computed">Computed</td>
+            </tr>
+            <tr>
+              <td><code>Button Text</code></td>
+              <td>Yes</td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Button Text is black"></div>
+                <div class="color">#000000</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(27, 27, 27);" aria-label="Button Text is a dark shade of gray"></div>
+                <div class="color">#1b1b1b</div>
+              </td>
+              <td class="computed">Computed</td>
+            </tr>
+            <tr>
+              <td><code>Canvas</code></td>
+              <td>Yes</td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Canvas is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(208, 208, 208);" aria-label="Canvas is a light shade of gray"></div>
+                <div class="color">#d0d0d0</div>
+              </td>
+              <td class="matched">Background</td>
+            </tr>
+            <tr>
+              <td><code>Canvas Text</code></td>
+              <td>Yes</td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Canvas Text is black"></div>
+                <div class="color">#000000</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(48, 48, 255);" aria-label="Canvas Text is similar to royal blue"></div>
+                <div class="color">#3030ff</div>
+              </td>
+              <td class="matched">Text</td>
+            </tr>
+            <tr>
+              <td><code>Field</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Field is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Field is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Field Text</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Field Text is black"></div>
+                <div class="color">#000000</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Field Text is black"></div>
+                <div class="color">#000000</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Gray Text</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(109, 109, 109);" aria-label="Gray Text is shade of gray"></div>
+                <div class="color">#6d6d6d</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(109, 109, 109);" aria-label="Gray Text is shade of gray"></div>
+                <div class="color">#6d6d6d</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Highlight</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 120, 215);" aria-label="Highlight is similar to dodger blue"></div>
+                <div class="color">#0078d7</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 120, 215);" aria-label="Highlight is similar to dodger blue"></div>
+                <div class="color">#0078d7</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Highlight Text</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Highlight Text is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Highlight Text is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Link Text</code></td>
+              <td>Yes</td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 0, 238);" aria-label="Link Text is similar to blue"></div>
+                <div class="color">#0000ee</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(48, 128, 48);" aria-label="Link Text is similar to forest green"></div>
+                <div class="color">#308030</div>
+              </td>
+              <td class="matched">Links</td>
+            </tr>
+            <tr>
+              <td><code>Mark</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 0);" aria-label="Mark is yellow"></div>
+                <div class="color">#ffff00</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 0);" aria-label="Mark is yellow"></div>
+                <div class="color">#ffff00</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Mark Text</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Mark Text is black"></div>
+                <div class="color">#000000</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Mark Text is black"></div>
+                <div class="color">#000000</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Selected Item</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 120, 215);" aria-label="Selected Item is similar to dodger blue"></div>
+                <div class="color">#0078d7</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(0, 120, 215);" aria-label="Selected Item is similar to dodger blue"></div>
+                <div class="color">#0078d7</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Selected Item Text</code></td>
+              <td><abbr title="none">-</abbr></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Selected Item Text is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Selected Item Text is white"></div>
+                <div class="color">#ffffff</div>
+              </td>
+              <td><abbr title="none">-</abbr></td>
+            </tr>
+            <tr>
+              <td><code>Visited Text</code></td>
+              <td>Yes</td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(85, 26, 139);" aria-label="Visited Text is similar to indigo"></div>
+                <div class="color">#551a8b</div>
+              </td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(204, 48, 48);" aria-label="Visited Text is similar to crimson"></div>
+                <div class="color">#cc3030</div>
+              </td>
+              <td class="matched">Visited Links</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p><a href="http://openweba11y.com/system-colors.html">More information on the data used to create the Firefox Website Contrast table</a>.</p>
+
+        <h3>Windows 11 Contrast Themes</h3>
+        <p>The system colors affected by Window 11 Contrast Themes are consistent between Firefox, Chrome and Edge, except for the <code>Active Text</code> system color which Firefox does not support. The following system colors are changed based on all three browsers when a Windows 11 Contrast Theme is enabled:</p>
+
+        <ul>
+          <li><code>Accent Color</code></li>
+          <li><code>Accent Color Text</code>  <em>(Computed on Firefox)</em></li>
+          <li><code>Button Border</code></li>
+          <li><code>Button Face</code></li>
+          <li><code>Button Text</code></li>
+          <li><code>Canvas Text</code></li>
+          <li><code>Field Text</code></li>
+          <li><code>Gray Text</code></li>
+          <li><code>Highlight</code></li>
+          <li><code>Highlight Text</code></li>
+          <li><code>Link Text</code></li>
+          <li><code>Mark Text</code></li>
+          <li><code>Selected Item</code> <em>(Computed on Chrome and Edge)</em></li>
+          <li><code>Selected Item Text</code> <em>(Computed on Chrome and Edge)</em></li>
+          <li><code>Visited Text</code> (Computed on Firefox)</li>
+        </ul>
+
+        <h4 id="win11-custom-colors">
+          Window 11 Custom Contrast Colors
+        </h4>
+
+        <p>Windows has four built-in contrast themes, but none of them use a unique set of colors.  A custom contrast theme with unique colors for every option makes it easier to identify which color is used by each system color.</p>
+
+        <table class="table data" aria-labelledby="win11-custom-colors"  style="margin: 0; width: 22em">
+          <thead>
+            <tr>
+              <th style="width: 8em">Name</th>
+              <th>Color</th>
+            </tr>
+          </thead>
+          <tbody id="win11-custom-contrast">
+            <tr>
+              <td><code>Background</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(34, 34, 34);" aria-label="Background is a dark shade of gray"></div>
+                <div class="color">#222222</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Text</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(221, 221, 221);" aria-label="Text is a light shade of gray"></div>
+                <div class="color">#dddddd</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Hyperlink</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(128, 128, 255);" aria-label="Hyperlink is similar to medium purple"></div>
+                <div class="color">#8080ff</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Inactive Text</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(166, 166, 166);" aria-label="Inactive Text is shade of gray"></div>
+                <div class="color">#a6a6a6</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Selected Background</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(214, 180, 253);" aria-label="Selected Background is similar to thistle"></div>
+                <div class="color">#d6b4fd</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Selected Text</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(51, 51, 51);" aria-label="Selected Text is a dark shade of gray"></div>
+                <div class="color">#333333</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Button Background</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(17, 17, 17);" aria-label="Button Background is a dark shade of gray"></div>
+                <div class="color">#111111</div>
+              </td>
+            </tr>
+            <tr>
+              <td><code>Button Text</code></td>
+              <td>
+                <div role="img" class="sample" style="background-color: rgb(255, 238, 50);" aria-label="Button Text is similar to gold"></div>
+                <div class="color">#ffee32</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+      <h4 id="win11-custom-contrast-theme-chrome">
+        Windows 11 Custom Contrast Theme: Chrome and Edge
+      </h4>
+      <p>Comparing Windows 11 custom contrast theme for Google Chrome and Microsoft Edge.  Note that <code>Selected Item</code> and <code>Selected Item Text</code> system colors are computed values using an unspecified algorithm.</p>
+      <table aria-labelledby="win11-custom-contrast-theme-chrome" class="table data">
+        <thead>
+          <tr>
+            <th>System Color</th>
+            <th>Differences</th>
+            <th>default</th>
+            <th>Custom Theme</th>
+            <th>Contrast Color</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Accent Color</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 117, 255);" aria-label="Accent Color is similar to dodger blue"></div>
+              <div class="color">#0075ff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(34, 34, 34);" aria-label="Accent Color is a dark shade of gray"></div>
+              <div class="color">#222222</div>
+            </td>
+            <td class="matched">Background</td>
+          </tr>
+          <tr>
+            <td><code>Accent Color Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Accent Color Text is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(34, 34, 34);" aria-label="Accent Color Text is a dark shade of gray"></div>
+              <div class="color">#222222</div>
+            </td>
+            <td class="matched">Background</td>
+          </tr>
+          <tr>
+            <td><code>Active Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 102, 204);" aria-label="Active Text is similar to dodger blue"></div>
+              <div class="color">#0066cc</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(128, 128, 255);" aria-label="Active Text is similar to medium purple"></div>
+              <div class="color">#8080ff</div>
+            </td>
+            <td class="matched">Hyperlink</td>
+          </tr>
+          <tr>
+            <td><code>Button Border</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Button Border is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 238, 50);" aria-label="Button Border is similar to gold"></div>
+              <div class="color">#ffee32</div>
+            </td>
+            <td class="matched">Button Text</td>
+          </tr>
+          <tr>
+            <td><code>Button Face</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(240, 240, 240);" aria-label="Button Face is a light shade of gray"></div>
+              <div class="color">#f0f0f0</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(17, 17, 17);" aria-label="Button Face is a dark shade of gray"></div>
+              <div class="color">#111111</div>
+            </td>
+            <td class="matched">Button Background</td>
+          </tr>
+          <tr>
+            <td><code>Button Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Button Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 238, 50);" aria-label="Button Text is similar to gold"></div>
+              <div class="color">#ffee32</div>
+            </td>
+            <td class="matched">Button Text</td>
+          </tr>
+          <tr>
+            <td><code>Canvas</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Canvas is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(34, 34, 34);" aria-label="Canvas is a dark shade of gray"></div>
+              <div class="color">#222222</div>
+            </td>
+            <td class="matched">Background</td>
+          </tr>
+          <tr>
+            <td><code>Canvas Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Canvas Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(221, 221, 221);" aria-label="Canvas Text is a light shade of gray"></div>
+              <div class="color">#dddddd</div>
+            </td>
+            <td class="matched">Text</td>
+          </tr>
+          <tr>
+            <td><code>Field</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Field is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(34, 34, 34);" aria-label="Field is a dark shade of gray"></div>
+              <div class="color">#222222</div>
+            </td>
+            <td class="matched">Background</td>
+          </tr>
+          <tr>
+            <td><code>Field Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Field Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(221, 221, 221);" aria-label="Field Text is a light shade of gray"></div>
+              <div class="color">#dddddd</div>
+            </td>
+            <td class="matched">Text</td>
+          </tr>
+          <tr>
+            <td><code>Gray Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(109, 109, 109);" aria-label="Gray Text is shade of gray"></div>
+              <div class="color">#6d6d6d</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(166, 166, 166);" aria-label="Gray Text is shade of gray"></div>
+              <div class="color">#a6a6a6</div>
+            </td>
+            <td class="matched">Inactive Text</td>
+          </tr>
+          <tr>
+            <td><code>Highlight</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 120, 215);" aria-label="Highlight is similar to dodger blue"></div>
+              <div class="color">#0078d7</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(214, 180, 253);" aria-label="Highlight is similar to thistle"></div>
+              <div class="color">#d6b4fd</div>
+            </td>
+            <td class="matched">Selected Background</td>
+          </tr>
+          <tr>
+            <td><code>Highlight Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Highlight Text is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(51, 51, 51);" aria-label="Highlight Text is a dark shade of gray"></div>
+              <div class="color">#333333</div>
+            </td>
+            <td class="matched">Selected Text</td>
+          </tr>
+          <tr>
+            <td><code>Link Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 102, 204);" aria-label="Link Text is similar to dodger blue"></div>
+              <div class="color">#0066cc</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(128, 128, 255);" aria-label="Link Text is similar to medium purple"></div>
+              <div class="color">#8080ff</div>
+            </td>
+            <td class="matched">Hyperlink</td>
+          </tr>
+          <tr>
+            <td><code>Mark</code></td>
+            <td><abbr title="none">-</abbr></td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 0);" aria-label="Mark is yellow"></div>
+              <div class="color">#ffff00</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 0);" aria-label="Mark is yellow"></div>
+              <div class="color">#ffff00</div>
+            </td>
+            <td><abbr title="none">-</abbr></td>
+          </tr>
+          <tr>
+            <td><code>Mark Text</code></td>
+            <td><abbr title="none">-</abbr></td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Mark Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Mark Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td><abbr title="none">-</abbr></td>
+          </tr>
+          <tr>
+            <td><code>Selected Item</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(25, 103, 210);" aria-label="Selected Item is similar to royal blue"></div>
+              <div class="color">#1967d2</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(153, 200, 255);" aria-label="Selected Item is similar to light sky blue"></div>
+              <div class="color">#99c8ff</div>
+            </td>
+            <td class="computed">Computed</td>
+          </tr>
+          <tr>
+            <td><code>Selected Item Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Selected Item Text is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(59, 59, 59);" aria-label="Selected Item Text is a dark shade of gray"></div>
+              <div class="color">#3b3b3b</div>
+            </td>
+            <td class="computed">Computed</td>
+          </tr>
+          <tr>
+            <td><code>Visited Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 102, 204);" aria-label="Visited Text is similar to dodger blue"></div>
+              <div class="color">#0066cc</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(128, 128, 255);" aria-label="Visited Text is similar to medium purple"></div>
+              <div class="color">#8080ff</div>
+            </td>
+            <td class="matched">Hyperlink</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4 id="win11-custom-contrast-theme-firefox">
+        Windows 11 Custom Contrast Theme: Firefox
+      </h4>
+      <p>Comparing Windows 11 custom contrast theme with default system colors for Mozilla Firefox.  Note that <code>Accent Color Text</code> and <code>Visted Text</code> system colors are computed values using an unspecified algorithm.</p>
+      <table aria-labelledby="win11-custom-contrast-theme-firefox" class="table data">
+        <thead>
+          <tr>
+            <th>System Color</th>
+            <th>Differences</th>
+            <th>default</th>
+            <th>Custom Theme</th>
+            <th>Contrast Color</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Accent Color</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 96, 223);" aria-label="Accent Color is similar to dodger blue"></div>
+              <div class="color">#0060df</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(214, 180, 253);" aria-label="Accent Color is similar to thistle"></div>
+              <div class="color">#d6b4fd</div>
+            </td>
+            <td class="matched">Selected Background</td>
+          </tr>
+          <tr>
+            <td><code>Accent Color Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Accent Color Text is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Accent Color Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td class="computed">Computed</td>
+          </tr>
+          <tr>
+            <td><code>Active Text</code></td>
+            <td><abbr title="none">-</abbr></td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(238, 0, 0);" aria-label="Active Text is similar to red"></div>
+              <div class="color">#ee0000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(238, 0, 0);" aria-label="Active Text is similar to red"></div>
+              <div class="color">#ee0000</div>
+            </td>
+            <td><abbr title="none">-</abbr></td>
+          </tr>
+          <tr>
+            <td><code>Button Border</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(143, 143, 157);" aria-label="Button Border is similar to gray"></div>
+              <div class="color">#8f8f9d</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 238, 50);" aria-label="Button Border is similar to gold"></div>
+              <div class="color">#ffee32</div>
+            </td>
+            <td class="matched">Button Text</td>
+          </tr>
+          <tr>
+            <td><code>Button Face</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(233, 233, 237);" aria-label="Button Face is a light shade of gray"></div>
+              <div class="color">#e9e9ed</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(17, 17, 17);" aria-label="Button Face is a dark shade of gray"></div>
+              <div class="color">#111111</div>
+            </td>
+            <td class="matched">Button Background</td>
+          </tr>
+          <tr>
+            <td><code>Button Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Button Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 238, 50);" aria-label="Button Text is similar to gold"></div>
+              <div class="color">#ffee32</div>
+            </td>
+            <td class="matched">Button Text</td>
+          </tr>
+          <tr>
+            <td><code>Canvas</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Canvas is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(34, 34, 34);" aria-label="Canvas is a dark shade of gray"></div>
+              <div class="color">#222222</div>
+            </td>
+            <td class="matched">Background</td>
+          </tr>
+          <tr>
+            <td><code>Canvas Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Canvas Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(221, 221, 221);" aria-label="Canvas Text is a light shade of gray"></div>
+              <div class="color">#dddddd</div>
+            </td>
+            <td class="matched">Text</td>
+          </tr>
+          <tr>
+            <td><code>Field</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Field is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(17, 17, 17);" aria-label="Field is a dark shade of gray"></div>
+              <div class="color">#111111</div>
+            </td>
+            <td class="matched">Button Background</td>
+          </tr>
+          <tr>
+            <td><code>Field Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Field Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 238, 50);" aria-label="Field Text is similar to gold"></div>
+              <div class="color">#ffee32</div>
+            </td>
+            <td class="matched">Button Text</td>
+          </tr>
+          <tr>
+            <td><code>Gray Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(109, 109, 109);" aria-label="Gray Text is shade of gray"></div>
+              <div class="color">#6d6d6d</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(166, 166, 166);" aria-label="Gray Text is shade of gray"></div>
+              <div class="color">#a6a6a6</div>
+            </td>
+            <td class="matched">Inactive Text</td>
+          </tr>
+          <tr>
+            <td><code>Highlight</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 120, 215);" aria-label="Highlight is similar to dodger blue"></div>
+              <div class="color">#0078d7</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(214, 180, 253);" aria-label="Highlight is similar to thistle"></div>
+              <div class="color">#d6b4fd</div>
+            </td>
+            <td class="matched">Selected Background</td>
+          </tr>
+          <tr>
+            <td><code>Highlight Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Highlight Text is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(51, 51, 51);" aria-label="Highlight Text is a dark shade of gray"></div>
+              <div class="color">#333333</div>
+            </td>
+            <td class="matched">Selected Text</td>
+          </tr>
+          <tr>
+            <td><code>Link Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 238);" aria-label="Link Text is similar to blue"></div>
+              <div class="color">#0000ee</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(128, 128, 255);" aria-label="Link Text is similar to medium purple"></div>
+              <div class="color">#8080ff</div>
+            </td>
+            <td class="matched">Hyperlink</td>
+          </tr>
+          <tr>
+            <td><code>Mark</code></td>
+            <td><abbr title="none">-</abbr></td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 0);" aria-label="Mark is yellow"></div>
+              <div class="color">#ffff00</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 0);" aria-label="Mark is yellow"></div>
+              <div class="color">#ffff00</div>
+            </td>
+            <td><abbr title="none">-</abbr></td>
+          </tr>
+          <tr>
+            <td><code>Mark Text</code></td>
+            <td><abbr title="none">-</abbr></td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Mark Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 0, 0);" aria-label="Mark Text is black"></div>
+              <div class="color">#000000</div>
+            </td>
+            <td><abbr title="none">-</abbr></td>
+          </tr>
+          <tr>
+            <td><code>Selected Item</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(0, 120, 215);" aria-label="Selected Item is similar to dodger blue"></div>
+              <div class="color">#0078d7</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(214, 180, 253);" aria-label="Selected Item is similar to thistle"></div>
+              <div class="color">#d6b4fd</div>
+            </td>
+            <td class="matched">Selected Background</td>
+          </tr>
+          <tr>
+            <td><code>Selected Item Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(255, 255, 255);" aria-label="Selected Item Text is white"></div>
+              <div class="color">#ffffff</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(51, 51, 51);" aria-label="Selected Item Text is a dark shade of gray"></div>
+              <div class="color">#333333</div>
+            </td>
+            <td class="matched">Selected Text</td>
+          </tr>
+          <tr>
+            <td><code>Visited Text</code></td>
+            <td>Yes</td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(85, 26, 139);" aria-label="Visited Text is similar to indigo"></div>
+              <div class="color">#551a8b</div>
+            </td>
+            <td>
+              <div role="img" class="sample" style="background-color: rgb(128, 221, 128);" aria-label="Visited Text is similar to light green"></div>
+              <div class="color">#80dd80</div>
+            </td>
+            <td class="computed">Computed</td>
+          </tr>
+        </tbody>
+      </table>
+
+        <p><a href="http://openweba11y.com/system-colors.html">More information on the data used to create the Windows 11 Contrast Theme table</a>.</p>
+
+        <h3>Contrast Theme Switch Example: Using <code>div</code> element</h3>
+
+        <p>The following switch example uses <code>buttonText</code> and <code>buttonFace</code> to style the the <code>div[role="switch"]</code> element when the CSS media query <code>forced-colors</code> is set to <code>active</code>, since the <code>div</code> element by default would be assigned the <code>Canvas</code> and <code>CanvasText</code> system colors..  The <code>currentColor</code> value styles the label text and <code>stroke</code> and <code>fill</code> properties of the SVG elements used to indicate the on and off states.  The <code>fill-opacity</code> property is set to <code>0.5</code> for the off state circle to make the state easier to discern visually from on state when the CSS media query <code>forced-colors</code> is set to <code>active</code>.</p>
+
+        <p>Note: If the following example used <code>button[role="switch"]</code> there would be no need to use the <code>forced-color</code> media query to set the system colors.</p>
+
+        <div class="example">
+          <div role="switch" tabindex="0" aria-checked="false" class="contrast-theme">
+            <span class="label">Living Room Lights</span>
+            <svg xmlns="http://www.w3.org/2000/svg" height="20" width="36">
+              <rect class="container" x="1" y="1" width="34" height="18" rx="9" />
+              <circle class="off" cx="11"  cy="10" r="7" />
+              <circle class="on"  cx="25" cy="10" r="7" />
+            </svg>
+            <span class="on" aria-hidden="true">On</span>
+            <span class="off" aria-hidden="true">Off</span>
+          </div>
+          <div role="switch" tabindex="0" aria-checked="false" class="contrast-theme">
+            <span class="label">Outdoor Lights</span>
+            <svg xmlns="http://www.w3.org/2000/svg" height="20" width="36">
+              <rect class="container" x="1" y="1" width="34" height="18" rx="9" />
+              <circle class="off" cx="11"  cy="10" r="7" />
+              <circle class="on"  cx="25" cy="10" r="7" />
+            </svg>
+            <span class="on" aria-hidden="true">On</span>
+            <span class="off" aria-hidden="true">Off</span>
+          </div>
+        </div>
+
+
+        <h4>CSS Code using <code>buttonText</code>, <code>buttonFace</code> and <code>currentColor</code> values:</h4>
+
+        <pre>
+          <code>
+
+[role="switch"].contrast-theme {
+  display: block;
+  margin: 2px;
+  padding: 4px 4px 8px 8px;
+  border: 0 solid #005a9c;
+  border-radius: 5px;
+  width: 17em;
+  height: 3em;
+  text-align: left;
+  background-color: #e9e9e9;
+  color: #003B66;
+}
+
+[role="switch"].contrast-theme .label {
+  position: relative;
+  top: -3px;
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+  width: 10em;
+  vertical-align: middle;
+  color: currentColor;
+}
+
+[role="switch"].contrast-theme svg {
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  forced-color-adjust: auto;
+  position: relative;
+  top: 4px;
+}
+
+[role="switch"].contrast-theme svg rect {
+  fill-opacity: 0;
+  stroke-width: 2;
+  stroke: currentcolor;
+}
+
+[role="switch"].contrast-theme svg circle.off {
+  display: block;
+  stroke: currentcolor;
+  fill: currentcolor;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] svg circle.off {
+  display: none;
+}
+
+[role="switch"].contrast-theme svg circle.on {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] svg circle.on {
+  color: green;
+  display: block;
+  stroke-color: currentcolor;
+  fill: currentcolor;
+  fill-opacity: 1;
+}
+
+[role="switch"].contrast-theme span.off {
+  display: inline-block;
+}
+
+[role="switch"].contrast-theme span.on {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] span.off {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] span.on {
+  display: inline-block;
+}
+
+[role="switch"].contrast-theme:focus,
+[role="switch"].contrast-theme:hover {
+  padding: 2px 2px 6px 6px;
+  border-width: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  [role="switch"].contrast-theme {
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
+
+  [role="switch"].contrast-theme svg circle.off {
+    fill-opacity: 0.5;
+  }
+
+}
+
+          </code>
+        </pre>
+
+
+        <h3>Contrast Theme APG Examples</h3>
+        <ul>
+          <li><a href="../../patterns/slider/examples/slider-rating.html">Rating Slider</a></li>
+          <li><a href="../../patterns/spinbutton/examples/quantity-spinbutton.html">Quantity Spinbutton Example</a></li>
+          <li><a href="../../patterns/feed/examples/feed.html">Feed</a></li>
+        </ul>
+
+        <h3>Supporting Contrast Themes</h3>
+        <ol>
+          <li>
+            When using non-interactive elements (e.g. <code>div</code>, <code>span</code>) to build a custom widgets use appropriate system colors in a <code>forced-colors: active</code> media query.  Supported interactive system colors for both Firefox Website Contrast and Windows 11 Contrast Themes include:
+            <ul>
+              <li>Button Face</li>
+              <li>Button Text</li>
+              <li>Link Text</li>
+              <li>Visited Text</li>
+            </ul>
+          </li>
+          <li>
+            The <code>current-color</code> value can be used to style the features of a widget, especially defining the <code>fill</code> and <code>stroke</code> when using <code>svg</code> elements.
+          </li>
+          <li>The CSS <code>opacity</code>, and SVG <code>fill-opacity</code> and <code>stroke-opacity</code> properties can be used to indicate unselected, disabled or off states.</li>
+          <li>Do not use background images or gradients to indicate important information.</li>
+          <li>
+            Note: No special styling needs to be done for non-interactive text content, links and for standard form elements (e.g. <code>button</code>, <code>input</code>, <code>select</code> and <code>textarea</code>).
+          </li>
+        </ol>
+
+        <h3>Testing Contrast Themes</h3>
+        <ol>
+          <li>Turn on a contrast theme in either Windows, Firefox or Chrome:
+            <ol>
+              <li>
+                Windows 10 or 11: Go to Settings &gt; Accessibility &gt; Contrast themes and select a theme.
+                For more information, see <a href="https://support.microsoft.com/en-US/accessibility/windows/change-color-contrast-in-windows">Change color contrast in Windows in Microsoft Support</a>.
+              </li>
+              <li>
+                Firefox: Go to Settings &gt; Accessibility &gt; Website Contrast and select the "custom" option.
+                For more information, see <a href="https://support.mozilla.org/en-US/kb/firefox-contrast-control">Make reading easier with Firefox's contrast control settings.</a>.
+              </li>
+              <li>
+                Chrome: Use Render options in the DOM Inspector to <a href="https://developer.chrome.com/docs/devtools/rendering/emulate-css#emulate_css_media_feature_forced-colors">emulate forced-colors active</a>
+                and then choose  between Chrome's light and dark themes by <a href="https://developer.chrome.com/docs/devtools/rendering/emulate-css#emulate_css_media_feature_prefers-color-scheme">emulating the prefers-color-scheme CSS media feature</a>.
+              </li>
+            </ol>
+          </li>
+          <li>
+            Verify contrast for text and components meet or exceed the contrast ratios specified by
+            <a href="https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum">WCAG 1.4.2: Contrast (Minimum)</a>.
+          </li>
+        </ol>
+      </section>
+
+      <section id="svg">
+        <h2>SVG Graphics</h2>
+
+        <p>SVG graphics can respond to contrast related media queries including <code>prefers-contrast</code>, <code>prefers-color-scheme</code> and <code>forced-colors</code> to change the styling of components. In many cases using the <code>currentcolor</code> value eliminates the need to even use media queries to adjust colors.  SVG provides smooth scaling of the graphics as the size of components are adjusted using browser zoom features. SVG elements can also adapt to a wide variety of screen sizes and load faster due to their smaller size than equivalent bit-mapped images.</p>
+
+        <table class="data">
+          <caption>Summary of SVG vs. Bit-Mapped Features</caption>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Bit-Mapped</th>
+              <th>SVG</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Scale to Screen Size</th>
+              <td>Distortion<sup>1</sup></td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <th>Smooth Zooming</th>
+              <td>Distortion<sup>1</sup></td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <th>Color Changes using Media Queries</th>
+              <td>Image substitution or CSS filters</td>
+              <td>Yes</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p><sup>1</sup> Distortion dependent on image quality and rendering dimensions.</p>
+        <p>Note: Bit-mapped images used for interactive components should meet <a href="https://www.w3.org/TR/WCAG21/#contrast-minimum">WCAG 1.4.3: Contrast (Minimum)</a> requirement.</p>
+
+        <h3>Examples using <code>currentcolor</code>:</h3>
+
+        <ul>
+          <li><a href="../../patterns/checkbox/examples/checkbox-mixed.html">Checkbox (Mixed-State)</a></li>
+          <li><a href="../../patterns/disclosure/examples/disclosure-faq.html">Disclosure (Show/Hide) for Answers to Frequently Asked Questions</a></li>
+          <li><a href="../../patterns/radio/examples/radio-activedescendant.html">Radio Group  Using aria-activedescendant</a></li>
+          <li><a href="../../patterns/slider/examples/slider-seek.html">Media Seek Slider</a></li>
+          <li><a href="../../patterns/slider/examples/slider-temperature.html">Vertical Temperature Slider</a></li>
+        </ul>
+
+
+        <h3>Supporting <code>currentcolor</code></h3>
+
+        <p>
+          The SVG elements of custom components should match the color styling of other features in the component based on user settings, for example users applying a Contrast Theme in Microsoft Windows.  When SVG elements are used in custom components the <code>currentcolor</code> value can be used for <code>fill</code> and <code>stroke</code> properties to inherit color styling from ancestor elements, reducing the need for media queries to synchronize colors.
+        </p>
+      </section>
+
+      <section id="references">
+        <h2>References</h2>
+        <ul>
+          <li><a href="https://support.microsoft.com/en-us/windows/change-color-contrast-in-windows-fedc744c-90ac-69df-aed5-c8a90125e696"> Windows 10 and 11: Change color contrast in Windows</a></li>
+          <li><a href="https://support.apple.com/guide/mac-help/change-display-settings-for-accessibility-unac089/mac">macOS: Change Display settings for accessibility on Mac</a></li>
+          <li><a href="https://help.gnome.org/users/gnome-help/stable/a11y-contrast.html.en">Linux GNOME: Adjust the contrast</a></li>
+          <li><a href="https://support.apple.com/guide/ipad/make-text-easier-to-read-ipad9a246013/17.0/ipados/17.0">iPad: Make iPad text easier to read with accessibility features</a></li>
+          <li><a href="https://support.apple.com/guide/iphone/make-text-easier-to-read-iph3c076905a/17.0/ios/17.0">iPhone: Make iPhone text easier to read with accessibility features</a></li>
+          <li><a href="https://support.google.com/accessibility/android/answer/11183305">Android: Change text &amp; display settings</a></li>
+        </ul>
+
+      </section>
+
+    </main>
+  </body>
+</html>
