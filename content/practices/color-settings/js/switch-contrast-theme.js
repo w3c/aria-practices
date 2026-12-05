@@ -31,7 +31,6 @@ class Switch {
     const currentState =
       this.switchNode.getAttribute('aria-checked') === 'true';
     const newState = String(!currentState);
-
     this.switchNode.setAttribute('aria-checked', newState);
   }
 }
@@ -39,7 +38,7 @@ class Switch {
 // Initialize switches
 window.addEventListener('load', function () {
   // Initialize the Switch component on all matching DOM nodes
-  Array.from(document.querySelectorAll('[role^=switch].system-color')).forEach(
-    (element) => new Switch(element)
-  );
+  Array.from(
+    document.querySelectorAll('div[role^=switch].contrast-theme')
+  ).forEach((element) => new Switch(element));
 });

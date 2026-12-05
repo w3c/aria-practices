@@ -14,14 +14,14 @@
     <link rel="stylesheet" href="./css/switch-increase-contrast.css">
     <link rel="stylesheet" href="./css/switch-color-scheme.css">
     <link rel="stylesheet" href="./css/switch-current-color.css">
-    <link rel="stylesheet" href="./css/switch-system-color.css">
+    <link rel="stylesheet" href="./css/switch-contrast-theme.css">
 
     <script src="../../shared/js/examples.js"></script>
     <script src="../../shared/js/highlight.pack.js"></script>
     <script src="../../shared/js/app.js"></script>
     <script data-skipto="colorTheme:aria; displayOption:popup; containerElement:div" src="../../shared/js/skipto.js"></script>
 
-    <script src="./js/switch-system-color.js"></script>
+    <script src="./js/switch-contrast-theme.js"></script>
     <script src="../../patterns/switch/examples/js/switch-button.js"></script>
 
 
@@ -687,10 +687,13 @@ button.color-scheme[role="switch"] {
           Note that Chrome both responds to the Windows settings and provides a platform-independent implementation that works for web content on macOS, but on macOS, it is not customizable and can only be enabled by using Chrome developer tools.
         </p>
         <p>
-          A contrast theme enables users to specify the colors that are used to render various kinds of UI elements, such as text, selected text, active controls, and inactive controls.
+          The Windows contrast theme settings enable users to specify the colors that are used to render various kinds of UI elements, such as text, selected text, active controls, and inactive controls.
           When a contrast theme is enabled, the browser automatically replaces the colors an author specified for an element with the theme color that the user chose for that kind of element.
           For example, the Windows Dusk theme specifies powder blue #b6f6f0 as the color for the kind of elements known as <code>buttonText</code>.
           So, if the Dusk theme is active, the browser ignores author-specified colors and renders the text on buttons using powder blue #b6f6f0.
+        </p>
+        <p>
+          The Firefox Website Contrast theme allows the user to choose between Automatic, Off and Custom.  The Automatic option when using Microsoft Windows supports the Windows contrast theme settings, the off option disables the use of any contrast theme and the Custom option allows the user to select colors for text content, visited and unvisited links.
         </p>
         <p>
           CSS color module Level 4 specifies nineteen <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/system-color"><code>system color keywords</code></a>
@@ -701,12 +704,11 @@ button.color-scheme[role="switch"] {
         </p>
 
         <h3>Firefox Website Contrast</h3>
-        <h4 data-skip-to-info="heading h4" data-skip-to-acc-name="Summary">Summary</h4>
-        <p>The system colors affected by Firefox Website Contrast settings are consistent between operating systems. The following system colors are changed based on the contrast settings:</p>
+        <p>The system colors affected by Firefox Website Contrast settings are consistent between operating systems. The <code>Accent Color</code>, <code>Button Face</code> and <code>Button Text</code> system color change based on some unknown computation.  The following system colors are changed based on the contrast settings:</p>
         <ul>
-          <li><code>Accent Color</code></li>
-          <li><code>Button Face</code></li>
-          <li><code>Button Text</code></li>
+          <li><code>Accent Color</code> <em>(Computed)</em></li>
+          <li><code>Button Face</code> <em>(Computed)</em></li>
+          <li><code>Button Text</code> <em>(Computed)</em></li>
           <li><code>Canvas</code></li>
           <li><code>Canvas Text</code></li>
           <li><code>Link Text</code></li>
@@ -715,6 +717,7 @@ button.color-scheme[role="switch"] {
 
 
         <h4 id="test-contrast-colors" >Test Website Contrast Colors</h4>
+        <p>The following test colors where chosen to easily identify which system colors use the users choices.</p>
         <table class="table data" aria-labelledby="test-contrast-colors" style="margin: 0; width: 22em">
           <thead>
             <tr>
@@ -755,7 +758,7 @@ button.color-scheme[role="switch"] {
         </table>
 
         <h4 id="firefox-contrast-results">Firefox Contrast Settings and System Colors</h4>
-        <p>Comparing Firefox default system colors to Website Contrast settings</p>
+        <p>The following table compares Firefox default system colors to Website Contrast settings</p>
         <table class="table data" aria-labelledby="firefox-contrast-results" >
           <thead>
             <tr>
@@ -1018,13 +1021,12 @@ button.color-scheme[role="switch"] {
         </table>
 
 
-        <h3 data-skip-to-info="heading h3" data-skip-to-acc-name="Windows 11 Contrast Themes">Windows 11 Contrast Themes</h3>
-        <h4 data-skip-to-info="heading h4" data-skip-to-acc-name="Summary">Summary</h4>
+        <h3>Windows 11 Contrast Themes</h3>
         <p>The system colors affected by Window 11 Contrast Themes are consistent between Firefox, Chrome and Edge, except for the <code>Active Text</code> system color which Firefox does not support. The following system colors are changed based on all three browsers when a Windows 11 Contrast Theme is enabled:</p>
 
         <ul>
           <li><code>Accent Color</code></li>
-          <li><code>Accent Color Text</code></li>
+          <li><code>Accent Color Text</code>  <em>(Computed on Firefox)</em></li>
           <li><code>Button Border</code></li>
           <li><code>Button Face</code></li>
           <li><code>Button Text</code></li>
@@ -1035,16 +1037,16 @@ button.color-scheme[role="switch"] {
           <li><code>Highlight Text</code></li>
           <li><code>Link Text</code></li>
           <li><code>Mark Text</code></li>
-          <li><code>Selected Item</code></li>
-          <li><code>Selected Item Text</code></li>
-          <li><code>Visited Text</code></li>
+          <li><code>Selected Item</code> <em>(Computed on Chrome and Edge)</em></li>
+          <li><code>Selected Item Text</code> <em>(Computed on Chrome and Edge)</em></li>
+          <li><code>Visited Text</code> (Computed on Firefox)</li>
         </ul>
 
         <h4 id="win11-custom-colors">
           Window 11 Custom Contrast Colors
         </h4>
 
-        <p>The custom contrast theme uses unique colors for every option make it easier to identify which color is used by each system color.</p>
+        <p>Windows has four built-in contrast themes, but none of them use a unique set of colors.  A custom contrast theme with unique colors for every option makes it easier to identify which color is used by each system color.</p>
 
         <table class="table data" aria-labelledby="win11-custom-colors"  style="margin: 0; width: 22em">
           <thead>
@@ -1114,16 +1116,16 @@ button.color-scheme[role="switch"] {
         </table>
 
       <h4 id="win11-custom-contrast-theme-chrome">
-        Windows 11 Custom Contrast Theme Google Chrome
+        Windows 11 Custom Contrast Theme: Chrome and Edge
       </h4>
-      <p>Comparing Windows 11 custom contrast theme for Google Chrome</p>
+      <p>Comparing Windows 11 custom contrast theme for Google Chrome and Microsoft Edge.  Note that <code>Selected Item</code> and <code>Selected Item Text</code> system colors are computed values using an unspecified algorithm.</p>
       <table aria-labelledby="win11-custom-contrast-theme-chrome" class="table data">
         <thead>
           <tr>
             <th>System Color</th>
             <th>Differences</th>
             <th>default</th>
-            <th>win11-custom</th>
+            <th>Custom Theme</th>
             <th>Contrast Color</th>
           </tr>
         </thead>
@@ -1379,16 +1381,16 @@ button.color-scheme[role="switch"] {
       </table>
 
       <h4 id="win11-custom-contrast-theme-firefox">
-        Windows 11 Custom Contrast Theme Mozilla Firefox
+        Windows 11 Custom Contrast Theme: Firefox
       </h4>
-      <p>Comparing Windows 11 custom contrast theme for Mozilla Firefox</p>
+      <p>Comparing Windows 11 custom contrast theme with default system colors for Mozilla Firefox.  Note that <code>Accent Color Text</code> and <code>Visted Text</code> system colors are computed values using an unspecified algorithm.</p>
       <table aria-labelledby="win11-custom-contrast-theme-firefox" class="table data">
         <thead>
           <tr>
             <th>System Color</th>
             <th>Differences</th>
             <th>default</th>
-            <th>win11-custom</th>
+            <th>Custom Theme</th>
             <th>Contrast Color</th>
           </tr>
         </thead>
@@ -1643,12 +1645,12 @@ button.color-scheme[role="switch"] {
         </tbody>
       </table>
 
+        <h3>Contrast Theme Switch Example: Using <code>div</code> element</h3>
 
-        <h3>Contrast Theme Switch Example</h3>
-        <p>The following switch example uses systems colors to style the SVG elements used to indicate the on and off states.  One reason current color cannot be used in this example is due to using <code>div[role="switch"]</code> to identify the switch component.  The <code>div</code> elements current color is <code>CanvasText</code>, and the switch needs to use the colors associated with buttons: <code>ButtonBorder</code>, <code>ButtonFace</code> and <code>ButtonText</code>. In addition to the button colors, the system colors <code>ActiveText</code> is used for the fill of the SVG circle when the switch is on the on state and the <code>GrayText</code> is used as the fill in the off state to make the state easier to discern visually the state of the switch.</p>
+        <p>The following switch example uses <code>buttonText</code> and <code>buttonFace</code> to style the the <code>div[role="switch"]</code> element when the CSS media query <code>forced-colors</code> is set to <code>active</code>, since the <code>div</code> element by default would be assigned the <code>Canvas</code> and <code>CanvasText</code> system colors..  The <code>currentColor</code> value styles the label text and <code>stroke</code> and <code>fill</code> properties of the SVG elements used to indicate the on and off states.  The <code>fill-opacity</code> property is set to <code>0.5</code> for the off state circle to make the state easier to discern visually from on state when the CSS media query <code>forced-colors</code> is set to <code>active</code>.</p>
 
         <div class="example">
-          <div role="switch" tabindex="0" aria-checked="false" class="system-color">
+          <div role="switch" tabindex="0" aria-checked="false" class="contrast-theme">
             <span class="label">Living Room Lights</span>
             <svg xmlns="http://www.w3.org/2000/svg" height="20" width="36">
               <rect class="container" x="1" y="1" width="34" height="18" rx="9" />
@@ -1658,7 +1660,7 @@ button.color-scheme[role="switch"] {
             <span class="on" aria-hidden="true">On</span>
             <span class="off" aria-hidden="true">Off</span>
           </div>
-          <div role="switch" tabindex="0" aria-checked="false" class="system-color">
+          <div role="switch" tabindex="0" aria-checked="false" class="contrast-theme">
             <span class="label">Outdoor Lights</span>
             <svg xmlns="http://www.w3.org/2000/svg" height="20" width="36">
               <rect class="container" x="1" y="1" width="34" height="18" rx="9" />
@@ -1671,43 +1673,111 @@ button.color-scheme[role="switch"] {
         </div>
 
 
-        <h4>CSS Code using <code>&lt;system-colors&gt;</code> value</h4>
+        <h4>CSS Code using <code>buttonText</code>, <code>buttonFace</code> and <code>currentColor</code> values:</h4>
 
         <pre>
           <code>
+
+[role="switch"].contrast-theme {
+  display: block;
+  margin: 2px;
+  padding: 4px 4px 8px 8px;
+  border: 0 solid #005a9c;
+  border-radius: 5px;
+  width: 17em;
+  height: 3em;
+  text-align: left;
+  background-color:  hsl(205.38, 100%, 99%);
+  color: hsl(205.38, 100%, 20%) ;
+}
+
+[role="switch"].contrast-theme .label {
+  position: relative;
+  top: -3px;
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+  width: 10em;
+  vertical-align: middle;
+  color: currentColor;
+}
+
+[role="switch"].contrast-theme svg {
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  forced-color-adjust: auto;
+  position: relative;
+  top: 4px;
+}
+
+[role="switch"].contrast-theme svg rect {
+  fill-opacity: 0;
+  stroke-width: 2;
+  stroke: currentcolor;
+}
+
+[role="switch"].contrast-theme svg circle.off {
+  display: block;
+  stroke: currentcolor;
+  fill: currentcolor;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] svg circle.off {
+  display: none;
+}
+
+[role="switch"].contrast-theme svg circle.on {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] svg circle.on {
+  color: green;
+  display: block;
+  stroke-color: currentcolor;
+  fill: currentcolor;
+  fill-opacity: 1;
+}
+
+[role="switch"].contrast-theme span.off {
+  display: inline-block;
+}
+
+[role="switch"].contrast-theme span.on {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] span.off {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] span.on {
+  display: inline-block;
+}
+
+[role="switch"].contrast-theme:focus,
+[role="switch"].contrast-theme:hover {
+  padding: 2px 2px 6px 6px;
+  border-width: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
 @media (forced-colors: active) {
-  div[role="switch"].system-color {
+  [role="switch"].contrast-theme {
     background-color: ButtonFace;
     color: ButtonText;
-
-    .label {
-      color: ButtonText;
-    }
-
-    svg {
-      rect {
-        stroke: ButtonText;
-      }
-
-      circle.off {
-        stroke: ButtonText;
-        fill: ButtonText;
-        opacity: 0.5;
-      }
-    }
-
-    &[aria-checked="true"] svg circle.on {
-        opacity: 1.0;
-    }
-
-    &:focus,
-    &:hover {
-      background-color: ButtonFace;
-    }
   }
+
+  [role="switch"].contrast-theme svg circle.off {
+    fill-opacity: 0.5;
+  }
+
 }
+
           </code>
         </pre>
+
 
         <h3>Contrast Theme APG Examples</h3>
         <ul>
