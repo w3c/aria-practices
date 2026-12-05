@@ -179,6 +179,11 @@ function TreeGrid(treegridElem, doAllowRowFocus, doStartRowFocus) {
     return focusedElem.localName === 'input';
   }
 
+  function isLinkFocused() {
+    var focusedElem = document.activeElement;
+    return focusedElem.localName === 'a' && focusedElem.hasAttribute('href');
+  }
+
   function getColWithFocus(currentRow) {
     if (currentRow) {
       var possibleCol = document.activeElement;
@@ -462,6 +467,9 @@ function TreeGrid(treegridElem, doAllowRowFocus, doStartRowFocus) {
         moveToExtreme(1);
         break;
       case ENTER:
+        if (isLinkFocused()) {
+          return; // Leave key for the link, so the browser follows it
+        }
         doPrimaryAction();
         break;
       default:
