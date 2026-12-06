@@ -102,11 +102,9 @@ img.theme-switch-button {
 
 table tbody tr td.computed {
   font-style: italic;
-  background: light-dark(hsl(52.84deg 97.1% 72.94%), hsl(52.84deg 97.1% 25%));
-  color: light-dark(black, white);
+  background: hsl(52.84deg 97.1% 72.94%);
 }
 
 table tbody tr td.matched {
-  background: light-dark(hsl(120deg 100% 90%), hsl(120deg 100% 10%));
-  color: light-dark(black, white);
+  background: hsl(120deg 100% 90%);
 }
