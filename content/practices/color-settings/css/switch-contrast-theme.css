@@ -1,0 +1,95 @@
+[role="switch"].contrast-theme {
+  display: block;
+  margin: 2px;
+  padding: 4px 4px 8px 8px;
+  border: 0 solid #005a9c;
+  border-radius: 5px;
+  width: 17em;
+  height: 3em;
+  text-align: left;
+  background-color: #e9e9e9;
+  color: #003b66;
+}
+
+[role="switch"].contrast-theme .label {
+  position: relative;
+  top: -3px;
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+  width: 10em;
+  vertical-align: middle;
+  color: currentcolor;
+}
+
+[role="switch"].contrast-theme svg {
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+  forced-color-adjust: auto;
+  position: relative;
+  top: 4px;
+}
+
+[role="switch"].contrast-theme svg rect {
+  fill-opacity: 0;
+  stroke-width: 2;
+  stroke: currentcolor;
+}
+
+[role="switch"].contrast-theme svg circle.off {
+  display: block;
+  stroke: currentcolor;
+  fill: currentcolor;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] svg circle.off {
+  display: none;
+}
+
+[role="switch"].contrast-theme svg circle.on {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] svg circle.on {
+  color: green;
+  display: block;
+  stroke-color: currentcolor;
+  fill: currentcolor;
+  fill-opacity: 1;
+}
+
+[role="switch"].contrast-theme span.off {
+  display: inline-block;
+}
+
+[role="switch"].contrast-theme span.on {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] span.off {
+  display: none;
+}
+
+[role="switch"].contrast-theme[aria-checked="true"] span.on {
+  display: inline-block;
+}
+
+[role="switch"].contrast-theme:focus,
+[role="switch"].contrast-theme:hover {
+  padding: 2px 2px 6px 6px;
+  border-width: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  [role="switch"].contrast-theme {
+    background-color: ButtonFace;
+    color: ButtonText;
+  }
+
+  [role="switch"].contrast-theme svg circle.off {
+    fill-opacity: 0.5;
+  }
+}
