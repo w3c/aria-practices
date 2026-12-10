@@ -184,14 +184,13 @@ class TreeViewNavigation {
   }
 
   isVisible(treeitem) {
-    var flag = true;
-    if (this.isInSubtree(treeitem)) {
+    while (this.isInSubtree(treeitem)) {
       treeitem = this.getParentTreeitem(treeitem);
-      if (!treeitem || treeitem.getAttribute('aria-expanded') === 'false') {
+      if (!treeitem || !this.isExpanded(treeitem)) {
         return false;
       }
     }
-    return flag;
+    return true;
   }
 
   isInSubtree(treeitem) {
