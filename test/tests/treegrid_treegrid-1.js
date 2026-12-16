@@ -781,8 +781,7 @@ ariaTest('CTRL+END moves focus', exampleFile, 'key-control-end', async (t) => {
   );
 });
 
-// This test fails due to: https://github.com/w3c/aria-practices/issues/790#issuecomment-422079276
-ariaTest.failing(
+ariaTest(
   'ENTER actives interactive items item',
   exampleFile,
   'key-enter',
