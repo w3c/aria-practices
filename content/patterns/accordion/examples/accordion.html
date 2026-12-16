@@ -152,6 +152,20 @@
       </section>
 
       <section>
+        <h2>Accessibility Features</h2>
+        <ul>
+          <li>
+            If a user has enabled a device setting that reflects a preference for reduced motion via the
+            <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion">prefers-reduced-motion CSS media feature</a>,
+            animation does not occur when opening or closing a panel.
+          </li>
+          <li>
+            To prevent content from being in the page tab sequence and screen reader reading order while the panel that contains the content is animating closed, the panel content is hidden before the space it occupies animates away.
+          </li>
+        </ul>
+      </section>
+
+      <section>
         <h2 id="kbd_label">Keyboard Support</h2>
         <table aria-labelledby="kbd_label" class="def">
           <thead>
