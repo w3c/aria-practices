@@ -462,6 +462,9 @@ function TreeGrid(treegridElem, doAllowRowFocus, doStartRowFocus) {
         moveToExtreme(1);
         break;
       case ENTER:
+        if (event.target.matches('a[href]')) {
+          return; // Leave Enter to the link's native activation.
+        }
         doPrimaryAction();
         break;
       default:
