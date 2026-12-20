@@ -781,52 +781,46 @@ ariaTest('CTRL+END moves focus', exampleFile, 'key-control-end', async (t) => {
   );
 });
 
-// This test fails due to: https://github.com/w3c/aria-practices/issues/790#issuecomment-422079276
-ariaTest.failing(
-  'ENTER actives interactive items item',
-  exampleFile,
-  'key-enter',
-  async (t) => {
-    // INTERACTIVE ITEM 1: Enter sent while focus is on email row should open email alert
+ariaTest('ENTER activates items', exampleFile, 'key-enter', async (t) => {
+  // Enter on a focused row opens the message alert.
 
-    const email = await t.context.session.findElement(
-      By.css(ex.emailRowSelector)
-    );
+  const email = await t.context.session.findElement(
+    By.css(ex.emailRowSelector)
+  );
 
-    await email.sendKeys(Key.ENTER);
+  await email.sendKeys(Key.ENTER);
 
-    const alert = await t.context.session.wait(
-      until.alertIsPresent(),
-      t.context.waitTime
-    );
-    t.truthy(
-      await alert.getText(),
-      'Sending "enter" to any email row should open alert with the rest of the email'
-    );
-    await alert.accept();
+  const alert = await t.context.session.wait(
+    until.alertIsPresent(),
+    t.context.waitTime
+  );
+  t.truthy(
+    await alert.getText(),
+    'Sending "enter" to any email row should open alert with the rest of the email'
+  );
+  await alert.accept();
 
-    // INTERACTIVE ITEM 1: Enter sent while focus is email gridcell should trigger link
+  // Enter on a focused link follows the link.
 
-    const selector = '#ex1 [role="row"]:nth-of-type(1) a';
-    const newUrl = t.context.url + '#test-url-change';
+  const selector = '#ex1 [role="row"]:nth-of-type(1) a';
+  const newUrl = t.context.url + '#test-url-change';
 
-    // Reset the href to not be an email link in order to test
-    await t.context.session.executeScript(
-      function () {
-        let [selector, newUrl] = arguments;
-        document.querySelector(selector).href = newUrl;
-      },
-      selector,
-      newUrl
-    );
+  // Reset the href to not be an email link in order to test
+  await t.context.session.executeScript(
+    function () {
+      let [selector, newUrl] = arguments;
+      document.querySelector(selector).href = newUrl;
+    },
+    selector,
+    newUrl
+  );
 
-    await t.context.session.findElement(By.css(selector)).sendKeys(Key.ENTER);
+  await t.context.session.findElement(By.css(selector)).sendKeys(Key.ENTER);
 
-    // Test that the URL is updated.
-    t.is(
-      await t.context.session.getCurrentUrl(),
-      newUrl,
-      'Sending "enter" to a link within the gridcell should activate the link'
-    );
-  }
-);
+  await t.context.session.wait(until.urlIs(newUrl), t.context.waitTime);
+  t.is(
+    await t.context.session.getCurrentUrl(),
+    newUrl,
+    'Sending "enter" to a link within the gridcell should activate the link'
+  );
+});
