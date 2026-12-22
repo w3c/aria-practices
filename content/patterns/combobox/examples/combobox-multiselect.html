@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experimental Multi-Select Combobox Example</title>
+
+    <!-- Core JS and CSS shared by all examples -->
+    <link rel="stylesheet" href="https://www.w3.org/StyleSheets/TR/2016/base.css">
+    <link rel="stylesheet" href="../../../shared/css/core.css">
+    <script src="../../../shared/js/examples.js"></script>
+    <script src="../../../shared/js/highlight.pack.js"></script>
+    <script src="../../../shared/js/app.js"></script>
+    <script data-skipto="colorTheme:aria; displayOption:popup; containerElement:div" src="../../../shared/js/skipto.js"></script>
+
+    <!-- JS and CSS for this example -->
+    <link href="css/combobox-multiselect.css" rel="stylesheet">
+    <script src="js/combobox-multiselect.js"></script>
+  </head>
+  <body>
+    <nav aria-label="Related Links" class="feedback">
+      <ul>
+        <li><a href="https://github.com/orgs/w3c/projects/118">Related Issues</a></li>
+        <li><a href="../combobox-pattern.html">Design Pattern</a></li>
+      </ul>
+    </nav>
+    <main data-content-phase="experimental">
+      <h1>Experimental Multi-Select Combobox Example</h1>
+
+      <section>
+        <h2>About This Experimental Example</h2>
+        <img alt="" class="example-page-example-icon" src="../../../images/pattern-combobox.svg">
+        <p>
+          This experimental example explores a proposed multi-select variation of the <a href="../combobox-pattern.html">Combobox Pattern</a>.
+          Its objectives are to:
+        </p>
+        <ol>
+          <li>Enable assistive technology users to browse the list of selected options when the combobox is collapsed.</li>
+          <li>Enable users to select both contiguous and non-contiguous options without holding modifier keys, unlike native <code>select</code> elements with the <code>multiple</code> attribute.</li>
+          <li>Demonstrate an accessibility tree that could be mirrored by customizable <code>select</code> elements with the <code>multiple</code> attribute.</li>
+        </ol>
+        <p>
+          <strong>Estimated maturity timeline:</strong> This proposal is in an early exploratory phase.
+          If validated through user and assistive technology testing, refinement and standardization discussions with the ARIA Working Group and Open UI community are expected to take place over the course of 2027.
+        </p>
+        <p>
+          <strong>Note:</strong> Because this example demonstrates proposed ARIA features, it intentionally deviates from the current WAI-ARIA specification by placing <code>aria-multiselectable="true"</code> and child <code>role="option"</code> elements inside the <code>role="combobox"</code> element.
+        </p>
+        <p>Similar examples include:</p>
+        <ul>
+          <li><a href="combobox-select-only.html">Select-Only Combobox Example</a>: A single-select combobox with no text input that is functionally similar to an HTML <code>select</code> element.</li>
+          <li><a href="combobox-autocomplete-list.html">Editable Combobox with List Autocomplete</a>: An editable combobox that demonstrates the autocomplete behavior known as <q>list with manual selection</q>.</li>
+          <li><a href="../../listbox/examples/listbox-grouped.html">Listbox Example with Grouped Options</a>: A single-select listbox with grouped options, similar to an HTML <code>select</code> with <code>optgroup</code> children.</li>
+        </ul>
+      </section>
+
+      <section>
+        <div class="example-header">
+          <h2 id="ex_label">Experimental Example</h2>
+        </div>
+        <div role="separator" id="ex_start_sep" aria-labelledby="ex_start_sep ex_label" aria-label="Start of"></div>
+        <div id="ex1">
+          <p id="combo-toppings-desc">Choose toppings for your pizza.</p>
+          <div class="combo-multi js-combo-multi">
+            <div id="combo-toppings-label" class="combo-label">Toppings</div>
+            <div class="combo-multi-wrapper">
+              <div
+                id="combo-toppings"
+                class="combo-multi-input"
+                role="combobox"
+                tabindex="0"
+                aria-labelledby="combo-toppings-label"
+                aria-describedby="combo-toppings-desc"
+                aria-controls="listbox-toppings"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-multiselectable="true"
+                data-placeholder="Choose toppings"
+              ></div>
+              <span
+                class="combo-toggle-icon"
+                role="button"
+                aria-label="Choose Toppings"
+                aria-controls="listbox-toppings"
+                aria-expanded="false"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+              <div
+                id="listbox-toppings"
+                class="combo-menu"
+                role="listbox"
+                aria-labelledby="combo-toppings-label"
+                aria-multiselectable="true"
+                tabindex="-1"
+              >
+                <div role="group" aria-labelledby="group-meats">
+                  <div id="group-meats" class="combo-group-label" role="presentation">Meats</div>
+                  <div id="topping-0" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Pepperoni</span>
+                  </div>
+                  <div id="topping-1" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Sausage</span>
+                  </div>
+                  <div id="topping-2" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Bacon</span>
+                  </div>
+                  <div id="topping-3" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Ham</span>
+                  </div>
+                  <div id="topping-4" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Grilled Chicken</span>
+                  </div>
+                </div>
+                <div role="group" aria-labelledby="group-cheeses">
+                  <div id="group-cheeses" class="combo-group-label" role="presentation">Cheeses</div>
+                  <div id="topping-5" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Mozzarella</span>
+                  </div>
+                  <div id="topping-6" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Cheddar</span>
+                  </div>
+                  <div id="topping-7" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Parmesan</span>
+                  </div>
+                  <div id="topping-8" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Feta</span>
+                  </div>
+                  <div id="topping-9" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Goat Cheese</span>
+                  </div>
+                </div>
+                <div role="group" aria-labelledby="group-veggies">
+                  <div id="group-veggies" class="combo-group-label" role="presentation">Veggies</div>
+                  <div id="topping-10" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Mushrooms</span>
+                  </div>
+                  <div id="topping-11" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Onions</span>
+                  </div>
+                  <div id="topping-12" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Bell Peppers</span>
+                  </div>
+                  <div id="topping-13" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Black Olives</span>
+                  </div>
+                  <div id="topping-14" class="combo-option" role="option" aria-selected="false">
+                    <span class="option-icon" aria-hidden="true"></span>
+                    <span class="option-label">Spinach</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div role="separator" id="ex_end_sep" aria-labelledby="ex_end_sep ex_label" aria-label="End of"></div>
+      </section>
+
+      <section id="accessibility_features">
+        <h2>Accessibility Features</h2>
+        <ul>
+          <li>
+            <strong>Live mirroring of selected values:</strong> As options are selected or unselected inside the open popup listbox, cloned <code>role="option"</code> elements inside the combobox update immediately in the same order they appear in the popup (without option groups).
+            Duplicate <code>id</code> attributes and popup checkbox icons are omitted from the cloned options.
+          </li>
+          <li>
+            <strong>Empty/placeholder state:</strong> When no options are selected, the combobox contains a single placeholder <code>option</code> element displaying <q>Choose toppings</q> with <code>aria-selected="false"</code>.
+          </li>
+          <li>
+            <strong>Dual visual focus indication:</strong> When collapsed and focused with one or more selected options, the outer combobox displays a focus border and shadow while the visually focused option chip referenced by <code>aria-activedescendant</code> displays a distinct high-contrast fill and outline.
+          </li>
+          <li>
+            <strong>Distinguishable selected and focused states in the popup:</strong> Both unselected and selected options display a checkbox icon (hollow square when unselected, filled blue square with a checkmark when selected), separate from the focus outline and tint.
+          </li>
+          <li>
+            <strong>Non-obscuring popup and scroll visibility:</strong> The popup opens directly beneath the combobox so the live-updating selection remains visible.
+            Because <code>aria-activedescendant</code> does not automatically scroll elements into view, JavaScript scrolls the active option into view within both the popup listbox and the viewport.
+          </li>
+          <li>
+            <strong>Touch-accessible toggle button:</strong> The dropdown chevron is exposed with <code>role="button"</code> outside the <code>role="combobox"</code> container so touch assistive technologies can activate it without adding a tab stop or cluttering the combobox's list of <code>option</code> children.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="kbd_label">Keyboard Support</h2>
+        <p>
+          <strong>NOTE:</strong> When visual focus is on elements contained by the combobox or the popup listbox, DOM focus remains on the combobox and the value of <code>aria-activedescendant</code> on the combobox is set to a value that refers to the element that is visually indicated as focused.
+          Where the following descriptions of keyboard commands mention focus, they are referring to the visual focus indicator, not DOM focus.
+        </p>
+
+        <h3 id="kbd_label_collapsed">Collapsed Combobox</h3>
+        <table aria-labelledby="kbd_label_collapsed kbd_label" class="def">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Function</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><kbd>Down Arrow</kbd></th>
+              <td>
+                <ul>
+                  <li>If the combobox contains two or more selected options, moves visual focus to the next option. If focus is on the last option, does nothing.</li>
+                  <li>If the combobox contains zero or one selected options, does nothing.</li>
+                  <li>DOM focus remains on the combobox.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th><kbd>Up Arrow</kbd></th>
+              <td>
+                <ul>
+                  <li>If the combobox contains two or more selected options, moves visual focus to the previous option. If focus is on the first option, does nothing.</li>
+                  <li>If the combobox contains zero or one selected options, does nothing.</li>
+                  <li>DOM focus remains on the combobox.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th><kbd>Home</kbd></th>
+              <td>
+                <ul>
+                  <li>If the combobox contains two or more selected options, moves visual focus to the first option. If focus is on the first option, does nothing.</li>
+                  <li>If the combobox contains zero or one selected options, does nothing.</li>
+                  <li>DOM focus remains on the combobox.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th><kbd>End</kbd></th>
+              <td>
+                <ul>
+                  <li>If the combobox contains two or more selected options, moves visual focus to the last option. If focus is on the last option, does nothing.</li>
+                  <li>If the combobox contains zero or one selected options, does nothing.</li>
+                  <li>DOM focus remains on the combobox.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th>Printable Characters</th>
+              <td>
+                <ul>
+                  <li>
+                    If the combobox contains two or more selected options:
+                    <ul>
+                      <li>Moves visual focus to the first option with a name that starts with the typed character.</li>
+                      <li>If multiple keys are typed in quick succession, moves visual focus to the first option with a name that starts with the typed string.</li>
+                      <li>If the same character is typed in succession more slowly than the string capture rate, visual focus cycles among the options with names starting with the typed character.</li>
+                    </ul>
+                  </li>
+                  <li>If the combobox contains zero or one selected options, does nothing.</li>
+                  <li>DOM focus remains on the combobox.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <kbd>Enter</kbd><br>
+                <kbd>Space</kbd><br>
+                <kbd>Alt</kbd> + <kbd>Down Arrow</kbd>
+              </th>
+              <td>
+                <ul>
+                  <li>If the collapsed state contains a selected option with visual focus, opens the listbox popup and places visual focus on the option that matches the one that had visual focus in the collapsed state.</li>
+                  <li>If the collapsed state does not contain a selected option, opens the listbox popup and places visual focus on the first option in the listbox.</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 id="kbd_label_popup">Popup Listbox</h3>
+        <table aria-labelledby="kbd_label_popup kbd_label" class="def">
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Function</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>
+                <kbd>Enter</kbd><br>
+                <kbd>Alt</kbd> + <kbd>Up Arrow</kbd>
+              </th>
+              <td>Maintains the selected state of options, closes the popup, and visually focuses the first selected option in the combobox (if any).</td>
+            </tr>
+            <tr>
+              <th><kbd>Tab</kbd></th>
+              <td>
+                <ul>
+                  <li>Closes the listbox popup without changing the state of any options.</li>
+                  <li>
+                    Performs the default action, moving focus to the next focusable element.
+                    Note: the native <code>&lt;select&gt;</code> element closes the listbox but does not move focus on tab.
+                    This pattern matches the behavior of the other comboboxes rather than the native element in this case.
+                  </li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th><kbd>Shift</kbd> + <kbd>Tab</kbd></th>
+              <td>
+                <ul>
+                  <li>Closes the listbox popup without changing the state of any options.</li>
+                  <li>
+                    Performs the default action, moving focus to the previous focusable element.
+                    Note: the native <code>&lt;select&gt;</code> element closes the listbox but does not move focus on tab.
+                    This pattern matches the behavior of the other comboboxes rather than the native element in this case.
+                  </li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th><kbd>Escape</kbd></th>
+              <td>
+                <ul>
+                  <li>Closes the listbox.</li>
+                  <li>Restores both the popup options and the combobox content to the state they had prior to the opening of the popup.</li>
+                  <li>Places visual focus on the first selected option, if any.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th><kbd>Down Arrow</kbd></th>
+              <td>
+                <ul>
+                  <li>Moves visual focus to the next option without changing the selected state of any options.</li>
+                  <li>If visual focus is on the last option, visual focus does not move.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th><kbd>Up Arrow</kbd></th>
+              <td>
+                <ul>
+                  <li>Moves visual focus to the previous option without changing the selected state of any options.</li>
+                  <li>If visual focus is on the first option, visual focus does not move.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th><kbd>Home</kbd></th>
+              <td>Moves visual focus to the first option without changing the selected state of any options.</td>
+            </tr>
+            <tr>
+              <th><kbd>End</kbd></th>
+              <td>Moves visual focus to the last option without changing the selected state of any options.</td>
+            </tr>
+            <tr>
+              <th><kbd>PageUp</kbd></th>
+              <td>Moves visual focus up five options or to the first option if there are fewer than five previous options without changing the selected state of any options.</td>
+            </tr>
+            <tr>
+              <th><kbd>PageDown</kbd></th>
+              <td>Moves visual focus down five options or to the last option if there are fewer than five subsequent options without changing the selected state of any options.</td>
+            </tr>
+            <tr>
+              <th>Printable Characters</th>
+              <td>
+                Without changing the selected state of any options:
+                <ul>
+                  <li>Moves visual focus to the first option with a name that starts with the typed character.</li>
+                  <li>If multiple keys are typed in quick succession, moves visual focus to the first option with a name that starts with the typed string.</li>
+                  <li>If the same character is typed in succession more slowly than the string capture rate, visual focus cycles among the options with names starting with the typed character.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <kbd>Space</kbd><br>
+                <kbd>Shift</kbd> + <kbd>Space</kbd>
+              </th>
+              <td>Toggles the selected state of the currently focused option.</td>
+            </tr>
+            <tr>
+              <th><kbd>Shift</kbd> + <kbd>Down Arrow</kbd></th>
+              <td>Moves visual focus to and selects the next option.</td>
+            </tr>
+            <tr>
+              <th><kbd>Shift</kbd> + <kbd>Up Arrow</kbd></th>
+              <td>Moves visual focus to and selects the previous option.</td>
+            </tr>
+            <tr>
+              <th><kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>Home</kbd></th>
+              <td>Selects the option with visual focus and all options up to the first option, preserving any already-selected options.</td>
+            </tr>
+            <tr>
+              <th><kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>End</kbd></th>
+              <td>Selects the option with visual focus and all options down to the last option, preserving any already-selected options.</td>
+            </tr>
+            <tr>
+              <th><kbd>Control</kbd> + <kbd>A</kbd></th>
+              <td>
+                Selects all options in the listbox.
+                If all options are selected, unselects all options.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2 id="rps_label">Role, Property, State, and Tabindex Attributes</h2>
+        <h3 id="rps_label_combobox">Combobox</h3>
+        <table aria-labelledby="rps_label_combobox rps_label" class="data attributes">
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              <th scope="col">Attribute</th>
+              <th scope="col">Element</th>
+              <th scope="col">Usage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>combobox</code></th>
+              <td></td>
+              <td><code>div</code></td>
+              <td>Identifies the element as a combobox.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>tabindex="0"</code></th>
+              <td><code>div</code></td>
+              <td>Includes the combobox in the page tab sequence.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-labelledby="IDREF"</code></th>
+              <td><code>div</code></td>
+              <td>Provides the accessible name <q>Toppings</q>.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-describedby="IDREF"</code></th>
+              <td><code>div</code></td>
+              <td>Associates the instructional paragraph <q>Choose toppings for your pizza.</q> with the combobox.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-haspopup="listbox"</code></th>
+              <td><code>div</code></td>
+              <td>Indicates the combobox opens a <code>listbox</code> popup.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-controls="IDREF"</code></th>
+              <td><code>div</code></td>
+              <td>Identifies the popup <code>listbox</code> element.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-expanded="false"</code></th>
+              <td><code>div</code></td>
+              <td>Indicates the popup <code>listbox</code> is collapsed.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-expanded="true"</code></th>
+              <td><code>div</code></td>
+              <td>Indicates the popup <code>listbox</code> is expanded.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-multiselectable="true"</code></th>
+              <td><code>div</code></td>
+              <td><strong>Experimental ARIA spec deviation:</strong> Indicates the combobox supports selecting multiple values.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-activedescendant="IDREF"</code></th>
+              <td><code>div</code></td>
+              <td>References the visually focused <code>option</code> inside the combobox (when collapsed with selected values) or inside the popup <code>listbox</code> (when open).</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>option</code></th>
+              <td></td>
+              <td><code>div</code></td>
+              <td>
+                <strong>Experimental ARIA spec deviation:</strong> Contained inside the <code>combobox</code> to represent each selected value (or a single placeholder option when none are selected).
+              </td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-selected="true"</code></th>
+              <td><code>div</code></td>
+              <td>Set on each cloned selected option inside the combobox.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-selected="false"</code></th>
+              <td><code>div</code></td>
+              <td>Set on the placeholder <q>Choose toppings</q> option when no toppings are selected.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>button</code></th>
+              <td></td>
+              <td><code>span</code></td>
+              <td>Exposes the dropdown chevron toggle icon to touch assistive technologies as a sibling outside the <code>combobox</code>.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-label="Choose Toppings"</code></th>
+              <td><code>span</code></td>
+              <td>Provides an accessible name for the dropdown toggle icon.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-controls="IDREF"</code></th>
+              <td><code>span</code></td>
+              <td>Identifies the popup <code>listbox</code> element.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-expanded</code></th>
+              <td><code>span</code></td>
+              <td>Mirrors whether the popup <code>listbox</code> is expanded (<code>true</code>) or collapsed (<code>false</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 id="rps_label_listbox">Listbox Popup</h3>
+        <table aria-labelledby="rps_label_listbox rps_label" class="data attributes">
+          <thead>
+            <tr>
+              <th scope="col">Role</th>
+              <th scope="col">Attribute</th>
+              <th scope="col">Element</th>
+              <th scope="col">Usage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>listbox</code></th>
+              <td></td>
+              <td><code>div</code></td>
+              <td>Identifies the popup element as a <code>listbox</code>.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-labelledby="IDREF"</code></th>
+              <td><code>div</code></td>
+              <td>Provides the accessible name <q>Toppings</q>.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-multiselectable="true"</code></th>
+              <td><code>div</code></td>
+              <td>Indicates multiple options can be selected in the popup listbox.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>tabindex="-1"</code></th>
+              <td><code>div</code></td>
+              <td>Allows programmatic reference while keeping DOM focus on the combobox.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>group</code></th>
+              <td></td>
+              <td><code>div</code></td>
+              <td>Groups related pizza toppings (Meats, Cheeses, Veggies) inside the popup listbox.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-labelledby="IDREF"</code></th>
+              <td><code>div</code></td>
+              <td>Provides the accessible name for each topping group from its presentation label.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>presentation</code></th>
+              <td></td>
+              <td><code>div</code></td>
+              <td>Prevents the visual group heading from being exposed as a selectable option.</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>option</code></th>
+              <td></td>
+              <td><code>div</code></td>
+              <td>Identifies each selectable topping option in the popup listbox.</td>
+            </tr>
+            <tr>
+              <td></td>
+              <th scope="row"><code>aria-selected</code></th>
+              <td><code>div</code></td>
+              <td>Indicates whether the option is selected (<code>true</code>) or unselected (<code>false</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>JavaScript and CSS Source Code</h2>
+        <ul id="css_js_files">
+          <li>
+            CSS:
+            <a href="css/combobox-multiselect.css" type="text/css">combobox-multiselect.css</a>
+          </li>
+          <li>
+            JavaScript:
+            <a href="js/combobox-multiselect.js" type="text/javascript">combobox-multiselect.js</a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="example-code">
+        <h2 id="sc1_label">HTML Source Code</h2>
+        <p id="sc1_description">To copy the following HTML code, please open it in CodePen.</p>
+        <div role="separator" id="sc1_start_sep" aria-labelledby="sc1_start_sep sc1_label" aria-label="Start of"></div>
+        <pre><code id="sc1"></code></pre>
+        <div role="separator" id="sc1_end_sep" aria-labelledby="sc1_end_sep sc1_label" aria-label="End of"></div>
+        <script>
+          sourceCode.add('sc1', 'ex1', 'ex_label', 'css_js_files', 'sc1_description');
+          sourceCode.make();
+        </script>
+      </section>
+    </main>
+  </body>
+</html>
