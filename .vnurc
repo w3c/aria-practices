@@ -36,3 +36,6 @@ The “role” attribute must not be used on a “tr” element which has a “t
 Bad value “image” for attribute “role” on element “svg”.
 # https://github.com/w3c/aria-practices/issues/3193
 Attribute “aria-actions” not allowed on element “li” at this point.
+# December 2026: Temporary exclusion for potential change to allow multiselectable on combobox. Proposed example in:
+# https://github.com/w3c/aria-practices/pull/3535
+Attribute “aria-multiselectable” not allowed on element “div” at this point.
